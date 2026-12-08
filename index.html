@@ -728,6 +728,12 @@ h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
 .tabs button{text-transform:none;letter-spacing:.02em;min-height:44px}
 #sTitle .stack{grid-template-columns:repeat(3,1fr)!important}
 #sTitle .stack{width:min(100%,540px)}
+/* Checklist pass 2 (Dec 8): small labels in Title Case, readable size, no wide tracking */
+.dhold,.edl,.tag,.sect,.xh span,.xpv,.xs,.xcats button,.xdh span,.dcats button,.geoi span,.thr,.tags i,.aarpro,.aarb,.bhead span,.room small,.prk small,.clsb small,.sts .st,#bootL h2{text-transform:capitalize;letter-spacing:.02em}
+.edl,.tag,.xh span,.xpv,.xs,.xdh span,.geoi span,.thr,.aarpro,.aarb,.bhead span,.room small,.clsb small{font-size:max(13px,.78em)}
+.dcats button,.xcats button{font-size:max(13px,.8em);min-height:40px}
+.prk small{font-size:max(12px,.6em)}
+.dhold{font-size:13px}
 #sTitle .stack .btn.alt{padding:0 .5em;white-space:nowrap}
 #sTitle .stack>:not(.btn){grid-column:1/-1}
 #tPlay{grid-column:1/-1;font-size:1.45em;min-height:clamp(56px,calc(var(--vh)*15),76px)}
