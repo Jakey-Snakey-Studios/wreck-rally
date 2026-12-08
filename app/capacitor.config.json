@@ -1,0 +1,10 @@
+{
+  "appId": "com.jacobdalimonte.wreckrally",
+  "appName": "Wreck Rally",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#14100c",
+    "scrollEnabled": false
+  }
+}
