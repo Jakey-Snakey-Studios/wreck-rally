@@ -1,0 +1,15 @@
+import {NodeIO} from '@gltf-transform/core';
+import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
+import {MeshoptDecoder} from 'meshoptimizer';
+import fs from 'fs';
+import {dequantize} from '@gltf-transform/functions';
+await MeshoptDecoder.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder': MeshoptDecoder});
+const [src, dst] = process.argv.slice(2);
+const json = JSON.parse(fs.readFileSync(src, 'utf8'));
+const resources = {};
+const doc = await io.readJSON({json, resources});
+await doc.transform(dequantize());
+for (const e of doc.getRoot().listExtensionsUsed()) if (/meshopt|quantization/i.test(e.extensionName)) e.dispose();
+await io.write(dst, doc);
+console.log('ok', dst);

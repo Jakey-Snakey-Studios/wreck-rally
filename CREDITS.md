@@ -1,0 +1,18 @@
+# Wreck Rally Credits
+
+## Car Models
+Most cars are built on low-poly models by Daniel Zhabotinsky (Sketchfab), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
+Asti Stradale '89, Cheetah '84, Compact '07, Conquer '89 Pickup, Duke '69, Fairheaven LT '80, Fairheaven SW '84, Hazer Turbo '81, Illinois '90, Kiri '86, Kiri '94, LCT 3000 '95, LCT 3000 '07, Lightbody Lifted '85, Phoenix 455 '71, Saba V12 '95, Shvan '92, Thunderbolt '96, Tiara GT '83 Tuned, Urban '10 Cop Enforcer.
+
+Newer cars (Pipsqueak to Vault) use more of Daniel Zhabotinsky's models, also CC BY 4.0: Ace '11, APX '70, Bokaroo '67, Doutrive '78, Duntov '57, Eugene MK6 '65, Exterminator '00, JDM Sport '99, Lasley '67, Libeccio V6 '91, Lightbody '90 MD Flatbed, Lightbody '90 MD Tow Truck, Lolita '91, Maureen '67, MD '84 Armored, Negotiator '80, NFR '90, Palomino Special '67, Rancher '80 Lifted, Roadster '00, Shvan '92 Traveller, Tozzo '98 Tuned, Trinity '03 and Urban '10. Full links: crumple-zone/assets/CREDITS.txt in this repo.
+
+"Fictional supercar - V12 Goblin" by ollitei (Sketchfab), licensed CC BY 4.0.
+
+Changes: re-centred, scaled, textures resized and compressed, repainted, renamed in game, with added wheels-and-weapons kit, lights, neon, extras and upgrade parts.
+
+Other cars use CC0 models: Quaternius LowPoly Cars and Free Low Poly Vehicles Pack by Rgsdev.
+
+## Ground Textures
+Asphalt, grass, dirt, concrete and sand textures from Poly Haven (polyhaven.com), CC0. Resized and tinted.
+
+three.js, MIT licence (lib/THREE-LICENSE.txt).
