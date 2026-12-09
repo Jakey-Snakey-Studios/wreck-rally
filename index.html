@@ -3859,5 +3859,30 @@ window.__mc=(g,L,t,W,H,y,m)=>mcScene(g,L,t,W,H,y,m);window.__wr={startPit:i=>sta
  const go=()=>{document.body.appendChild(a);setInterval(()=>{const e=document.querySelector('#sTitle');a.style.display=e&&e.getClientRects().length&&!e.closest('.hide')&&getComputedStyle(e).visibility!=='hidden'?'flex':'none'},400)};
  document.body?go():addEventListener('DOMContentLoaded',go)})();
 </script>
+<!-- Jakey Snakey: turn-sideways card for phones held upright (same look as the showcase) -->
+<script>
+(function () {
+  if (/showcase/.test(location.hash)) return;
+  var c = getComputedStyle(document.documentElement).getPropertyValue('--jss-c').trim() || '#3fd0ff';
+  var st = document.createElement('style');
+  st.textContent = '#jssRot{position:fixed;inset:0;z-index:2147483000;display:none;place-items:center;background:radial-gradient(80% 60% at 50% 40%,#0c1830,#05060a 75%);text-align:center;padding:24px;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}' +
+    '#jssRot.on{display:grid}' +
+    '#jssRot .ph{width:70px;height:116px;border:4px solid #fff;border-radius:14px;margin:0 auto 26px;position:relative;box-shadow:0 0 24px ' + c + ';animation:jssTurn 1.8s ease-in-out infinite}' +
+    '#jssRot .ph::after{content:"";position:absolute;left:50%;bottom:7px;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:#fff}' +
+    '@keyframes jssTurn{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}' +
+    '#jssRot h3{margin:0;font-size:22px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 0 14px ' + c + '}' +
+    '#jssRot p{margin:8px 0 0;color:#aab6c8;font-size:14px}' +
+    '@media (prefers-reduced-motion:reduce){#jssRot .ph{animation:none;transform:rotate(-90deg)}}';
+  document.head.appendChild(st);
+  var d = document.createElement('div'); d.id = 'jssRot';
+  d.innerHTML = '<div><div class="ph"></div><h3>Turn Your Phone Sideways</h3><p>The game plays in landscape</p></div>';
+  document.body.appendChild(d);
+  var coarse = window.matchMedia && matchMedia('(pointer:coarse)');
+  function chk() { d.classList.toggle('on', !!(coarse && coarse.matches) && innerHeight > innerWidth) }
+  chk(); addEventListener('resize', function () { setTimeout(chk, 80) });
+  try { screen.orientation.addEventListener('change', function () { setTimeout(chk, 120) }) } catch (e) {}
+  addEventListener('pointerdown', function () { try { screen.orientation.lock('landscape').catch(function () {}) } catch (e) {} }, { once: true });
+})();
+</script>
 </body>
 </html>
