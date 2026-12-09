@@ -3849,5 +3849,15 @@ if(/showcase/.test(location.hash)){document.documentElement.classList.add('showc
 window.__mc=(g,L,t,W,H,y,m)=>mcScene(g,L,t,W,H,y,m);window.__wr={startPit:i=>startPit(i),get R(){return R},get S(){return S},drawCar,mkCar,CARS,GUNS,startRace,garage,kb,inp,PAD,padFocusables,saveCode,loadCode,jackTry};
 }
 </script>
+<script>
+/* Back to the studio showcase (Jacob, Dec 9: the showcase replaces the arcade). Shown on the title screen only, on the studio
+   site only (not inside the App Store builds), and never during the showcase demo itself. */
+(function(){if(!/github\.io$|^localhost$|^127\./.test(location.hostname)||/showcase/.test(location.hash))return;
+ const a=document.createElement('a');a.id='jssBack';a.href='../showcase/#wreck-rally';a.setAttribute('aria-label','Back to the showcase');
+ a.innerHTML='<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Showcase</span>';
+ a.style.cssText='position:fixed;z-index:2147483000;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:none;align-items:center;gap:6px;padding:8px 13px 8px 10px;font:700 11px/1 system-ui,-apple-system,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:rgba(5,6,10,.78);border:1px solid rgba(63,208,255,.65);border-radius:4px;box-shadow:0 0 14px rgba(63,208,255,.35);text-decoration:none;-webkit-tap-highlight-color:transparent';
+ const go=()=>{document.body.appendChild(a);setInterval(()=>{const e=document.querySelector('#sTitle');a.style.display=e&&e.getClientRects().length&&!e.closest('.hide')&&getComputedStyle(e).visibility!=='hidden'?'flex':'none'},400)};
+ document.body?go():addEventListener('DOMContentLoaded',go)})();
+</script>
 </body>
 </html>
