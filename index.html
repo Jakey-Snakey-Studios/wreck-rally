@@ -3798,8 +3798,23 @@ function frame(now){const raw=(now-last)/1000,dt=M.min(.05,raw);last=now;padPoll
  if(msgT>0){msgT-=dt;if(msgT<=0){$('msg').textContent='';msgP=0}}
  requestAnimationFrame(frame)}
 resize();requestAnimationFrame(frame);{let booted=0;const boot=()=>{if(booted)return;booted=1;toTitle()};const atl=new Promise(r=>{ATL.onload=()=>{ATLok=1;r()};ATL.onerror=r});Promise.all([atl,txReady]).then(boot);GC.init();ATL.src='atlas.webp';setTimeout(boot,4000)}
-// Showcase mode (#showcase): used by the studio's Game Showcase page. Plays the demo race with no menus, on a loop.
-if(/showcase/.test(location.hash)){document.documentElement.classList.add('showcase');const scHide=()=>{SCR.forEach(s=>$(s).classList.add('hide'));$('hud').classList.add('hide');$('ctl').classList.add('hide');const m=$('sModal');if(m)m.classList.add('hide')};setInterval(()=>{if(R&&R.o.demo&&R.done&&!R.scNext){R.scNext=1;setTimeout(toTitle,2500)}scHide()},250)}
+// Showcase mode (#showcase): used by the studio's Game Showcase page. An arcade-style attract demo: the demo race with no menus,
+// on a loop, with a caption the first time each weapon or move shows up (guns, rockets, mines, oil, flames, turbo, wrecks).
+if(/showcase/.test(location.hash)){document.documentElement.classList.add('showcase');
+ const cap=(t,s='')=>{try{if(parent!==window)parent.postMessage({jssCap:{t,s}},'*')}catch(e){}};
+ const scHide=()=>{SCR.forEach(s=>$(s).classList.add('hide'));$('hud').classList.add('hide');$('ctl').classList.add('hide');const m=$('sModal');if(m)m.classList.add('hide')};
+ let seen={},pend=[],last=0,curR=null,wr=0;const once=(k,t2,s2)=>{if(!seen[k]){seen[k]=1;pend.push([t2,s2])}};const n=a=>a&&a.length||0;
+ setInterval(()=>{scHide();if(!R||!R.o.demo)return;
+  if(R!==curR){curR=R;seen={};wr=0;pend=[['Wreck Rally','Top-down combat racing: guns, rockets and spikes']]}
+  if(R.done&&!R.scNext){R.scNext=1;setTimeout(toTitle,2500)}
+  if(n(R.bul)>2)once('gun','Machine Guns','Hold the trigger and shred the pack');
+  if(n(R.rk))once('rk','Rockets','Fire-and-forget heat seekers');
+  if(n(R.mines))once('mn','Mines','Leave a surprise for whoever is behind');
+  if(n(R.oil))once('oil','Oil Slick','Send chasers spinning');
+  if(n(R.fires))once('fire','Flames','Torch the road behind you');
+  if((R.cars||[]).some(c=>c.tbOn))once('tb','Turbo','Blast past on the straights');
+  const w=(R.cars||[]).filter(c=>c.alive===false||c.dead||c.hp<=0).length;if(w>wr){wr=w;pend.push(['Wrecked','Blow them off the road'])}
+  const now=performance.now()/1000;if(pend.length&&now-last>3.2){last=now;cap(...pend.shift())}},250)}
 window.__mc=(g,L,t,W,H,y,m)=>mcScene(g,L,t,W,H,y,m);window.__wr={startPit:i=>startPit(i),get R(){return R},get S(){return S},drawCar,mkCar,CARS,GUNS,startRace,garage,kb,inp,PAD,padFocusables,saveCode,loadCode,jackTry};
 }
 </script>
