@@ -3758,13 +3758,13 @@ function stkPlace(x,y){const k=$('stick');STK.cx=x;STK.cy=y;k.style.left=(x-STK.
 const ARC=['bBrake','bTurbo','bAoe','bRk','bMine','bSp','bHb'],ARCA=[[0,180],[0,147],[0,114],[0,81],[1,165],[1,135]];
 function stickLayout(){if(!S)return;const st=S.set.ctl==='stick',ap=$('app');ap.classList.toggle('stkm',st);
  const k=$('stick');if(!st){for(const id of ARC.concat('bFire','bGas')){const b=$(id);b.style.right=b.style.bottom=''}$('act').style.width=$('act').style.height='';k.style.cssText='';return}
- const tab=ap.classList.contains('tab'),tall=ap.classList.contains('tall'),sz=tab?(tall?150:172):clamp(H*.36,118,150);STK.R=sz/2;k.style.width=k.style.height=sz+'px';
- STK.rest=[STK.R+(tab?44:26),H-STK.R-(tab?(tall?H*.045:H*.08):20)];if(!STK.on)stkPlace(STK.rest[0],STK.rest[1]);
+ const tab=ap.classList.contains('tab'),tall=ap.classList.contains('tall'),sz=tab?(tall?124:140):clamp(H*.29,96,122);STK.R=sz/2;k.style.width=k.style.height=sz+'px';
+ STK.rest=[STK.R+(tab?30:16),H-STK.R-(tab?(tall?H*.035:H*.05):12)];if(!STK.on)stkPlace(STK.rest[0],STK.rest[1]);
  // right thumb "wheel" (Xbox touch guide, Apple HIG, Brawl Stars, Wild Rift): the most-used action where the thumb rests, raised off
  // the corner; the rest ring it one thumb-roll away, ranked by use; hidden buttons free their slot
  const af=S.set.auto!==0&&!(R&&R.o&&R.o.derby),kz=[.85,1,1.18][S.set.bsz??1]||1,mainId=af?'bTurbo':'bFire';
- const P=(tab?118:96)*kz,s1=(tab?78:62)*kz,s2=(tab?64:52)*kz,gap=(tab?14:9)*kz,Rr=P/2+gap+s1/2,R2=Rr+s1/2+gap+s2/2;
- const cx=P/2+(tab?26:14),cy=M.max(P/2+(tab?M.max(30,H*.06):14),Rr*.74+s1/2+4);let ext=0;
+ const P=(tab?96:76)*kz,s1=(tab?64:50)*kz,s2=(tab?54:42)*kz,gap=(tab?8:5)*kz,Rr=P/2+gap+s1/2,R2=Rr+s1/2+gap+s2/2;
+ const cx=P/2+(tab?18:10),cy=M.max(P/2+(tab?M.max(20,H*.04):10),Rr*.74+s1/2+2);let ext=0;
  const put=(id,size,ang,r)=>{const b=$(id),a=ang*M.PI/180,x=r*M.cos(a),y=r*M.sin(a);b.style.width=b.style.height=size+'px';b.style.right=(cx-x-size/2)+'px';b.style.bottom=(cy+y-size/2)+'px';ext=M.max(ext,cx-x+size/2,cy+y+size/2)};
  for(const id of ARC.concat('bFire'))$(id).classList.toggle('main',id===mainId&&af);
  const order=(af?['bSp','bRk','bBrake','bMine','bAoe','bHb']:['bTurbo','bSp','bRk','bBrake','bMine','bAoe','bHb']).filter(id=>!$(id).classList.contains('hide'));
