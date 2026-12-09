@@ -3,6 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>
+/* Jakey Snakey: iOS 26 Home Screen fix. Installed web apps report a viewport that stops short of the
+   bottom of the screen (a dark band, panels cut off). When running from the Home Screen, measure the real
+   screen height (100lvh) and stretch the full-screen layers and window.innerHeight to it. */
+(function () {
+  var sa = (window.navigator.standalone === true) || (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches));
+  if (!sa) return;
+  var de = document.documentElement, pr = document.createElement('div');
+  pr.style.cssText = 'position:absolute;left:-9px;top:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';
+  de.appendChild(pr);
+  var d = Object.getOwnPropertyDescriptor(window, 'innerHeight') || Object.getOwnPropertyDescriptor(Window.prototype, 'innerHeight');
+  var raw = function () { return d && d.get ? d.get.call(window) : de.clientHeight };
+  var H = 0;
+  function measure() {
+    var ih = raw(), p = pr.offsetHeight, land = innerWidth > ih, sh = Math.max(screen.width, screen.height), sw = Math.min(screen.width, screen.height), cap = (land ? sw : sh) + 2;
+    H = (p > ih + 16 && p - ih < 160 && p <= cap) ? p : 0; return H;
+  }
+  try { Object.defineProperty(window, 'innerHeight', { configurable: true, get: function () { return H || raw() } }) } catch (e) {}
+  var st = document.createElement('style'); de.appendChild(st);
+  function apply() {
+    measure();
+    st.textContent = H ? 'html,body{height:' + H + 'px!important;min-height:' + H + 'px}' : '';
+    if (!document.body) return;
+    var all = document.body.querySelectorAll('*');
+    for (var i = 0; i < all.length; i++) { var el = all[i], c;
+      if (el.dataset.jssFit) { el.style.height = H ? H + 'px' : ''; el.style.bottom = H ? 'auto' : ''; continue }
+      c = getComputedStyle(el); if (c.position !== 'fixed' || c.top !== '0px' || c.bottom !== '0px') continue;
+      el.dataset.jssFit = 1; if (H) { el.style.height = H + 'px'; el.style.bottom = 'auto' } }
+  }
+  var tm = 0, later = function () { clearTimeout(tm); tm = setTimeout(apply, 60) };
+  measure();
+  addEventListener('DOMContentLoaded', function () { apply(); try { new MutationObserver(later).observe(document.body, { childList: true, subtree: true }) } catch (e) {} });
+  addEventListener('load', apply); addEventListener('resize', function () { measure(); later() }); addEventListener('orientationchange', function () { setTimeout(apply, 250) });
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#111111">
