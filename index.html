@@ -2831,7 +2831,7 @@ const SCR=['sTitle','sGar','sRes','sPause','sClosed','sPre'];
 function show(id){SCR.forEach(s=>$(s).classList.toggle('hide',s!==id));const g=id===null;$('hud').classList.toggle('hide',!g);$('ctl').classList.toggle('hide',!g);if(!g){$('msg').textContent='';msgT=0;for(const k in inp)inp[k]=0}}
 function applyCtl(){const st=S.set.ctl==='stick';setTimeout(stickLayout,0);$('stick').classList.toggle('hide',!st);$('steer').classList.toggle('hide',st);$('bGas').classList.toggle('hide',!!S.set.autoGas||st);$('bHb').classList.toggle('hide',!S.set.drift)}
 function toTitle(){paused=false;engSet(0,0);music(0);startRace({demo:1,tier:1,track:pick([0,2,3]),rivals:[1,5,9]});show('sTitle')}
-function closeGame(){drop();paused=false;engSet(0,0);music(0);show('sClosed');try{if(ac)ac.suspend()}catch(e){}}
+function closeGame(){if(/github\.io$|^localhost$|^127\./.test(location.hostname)&&!/showcase/.test(location.hash)){location.href='../showcase/#wreck-rally';return} /* on the studio site, Close Game goes back to the gallery; the App Store build keeps its Game Closed screen */ drop();paused=false;engSet(0,0);music(0);show('sClosed');try{if(ac)ac.suspend()}catch(e){}}
 function pause(){if(!R||R.o.demo||R.done||paused)return;paused=true;engSet(0,0);$('pMap').classList.toggle('hide',!R.o.city);show('sPause')}
 function resume(){paused=false;show(null);hc={}}
 let tab='race',offers=[],patched=0;
@@ -3925,7 +3925,7 @@ window.__mc=(g,L,t,W,H,y,m)=>mcScene(g,L,t,W,H,y,m);window.__wr={startPit:i=>sta
       a.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Showcase</span>';
       a.addEventListener('click', function () { ui() });
       document.body.appendChild(a);
-      setInterval(function () { var e = C.title && document.querySelector(C.title); var on = !!(e && e.getClientRects().length && !e.closest('.hide') && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0'); a.style.display = on && !rot.classList.contains('on') ? 'flex' : 'none' }, 300);
+      setInterval(function () { var e = C.title && document.querySelector(C.title); var on = !!(e && e.getClientRects().length && !e.closest('.hide') && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0'); if (on) { a.style.pointerEvents = 'none'; a.style.display = 'flex'; var rr = a.getBoundingClientRect(), hh = document.elementFromPoint(rr.left + rr.width / 2, rr.top + rr.height / 2); a.style.pointerEvents = ''; if (hh && hh !== a && !a.contains(hh) && !e.contains(hh) && !/^(CANVAS|BODY|HTML)$/.test(hh.tagName)) on = false } /* hide under panels (Settings, How To Play) opened over the title */ a.style.display = on && !rot.classList.contains('on') ? 'flex' : 'none' }, 300);
     }
     // ---- 2) Turn card ----
     var want = C.orient || 'landscape', rot = document.createElement('div'); rot.id = 'jssRot'; if (want === 'portrait') rot.className = 'p';
