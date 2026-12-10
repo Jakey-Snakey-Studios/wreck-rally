@@ -3970,6 +3970,8 @@ html.jssc-wreck #stick i{background:radial-gradient(circle,#ff5a3a 0 52%,#fff 53
     if (lb) lb.classList.add('jssc-lb'); else if (o.label !== false) { var t = o.label || ''; if (!t) for (var q = 0; q < el.childNodes.length; q++) if (el.childNodes[q].nodeType === 3) t += el.childNodes[q].textContent; t = t.trim(); for (var j = el.childNodes.length - 1; j >= 0; j--) if (el.childNodes[j].nodeType === 3) el.removeChild(el.childNodes[j]); if (t) { var s = document.createElement('jssc-x'); s.className = 'jssc-lb'; s.textContent = t; el.appendChild(s) } }
     if (o.label && lb) lb.textContent = o.label;
     var n = el.querySelector(o.countEl || 'u,em'); if (n) n.classList.add('jssc-n');
+    // a game that rewrites a button's contents (a state change) would wipe the kit's parts: put them back
+    if (!el._jsscMO && window.MutationObserver) { el._jsscMO = new MutationObserver(function () { if (!el.querySelector('.jssc-fr')) { delete el.dataset.jssc; dress(el, o) } }); el._jsscMO.observe(el, { childList: true }) }
   }
   function skin(cfg) {
     addCSS(); document.documentElement.classList.add('jssc', 'jssc-' + cfg.theme);
