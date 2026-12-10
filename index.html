@@ -3860,10 +3860,11 @@ if(/showcase/.test(location.hash)){document.documentElement.classList.add('showc
   try{startRace({demo:1,city:1,tier:2,track:1,rivals:[]})}catch(e){console.error(e);toTitle()}};
  const _ai=ai;ai=function(c,dt){if(!R||!R.T.city||c!==R.me||!R.o.demo)return _ai(c,dt);
   const D=c.sc||(c.sc={tg:null,tT:0,st:0,rev:0,rkT:3,spT:5});if(c.hp<c.maxHp*.35)c.hp=c.maxHp*.6;
-  D.tT-=dt;if(!D.tg||!D.tg.alive||D.tT<=0){let best=null,bd=1e18;for(const o of R.cars){if(o===c||!o.alive||o.parked)continue;const dx=o.x-c.x,dy=o.y-c.y,d2=dx*dx+dy*dy;if(d2>650*650||d2>=bd)continue;let ok=1;for(let q=1;q<6;q++)if(inBlock(c.x+dx*q/6,c.y+dy*q/6)){ok=0;break}if(ok){bd=d2;best=o}}D.tg=best;D.tT=2.5+M.random()*2}
+  D.tT-=dt;if(!D.tg||!D.tg.alive||D.tT<=0){let best=null,bd=1e18;for(const o of R.cars){if(o===c||!o.alive||o.parked||(o===D.ban&&R.t<D.banU))continue;const dx=o.x-c.x,dy=o.y-c.y,d2=dx*dx+dy*dy;if(d2>650*650||d2>=bd)continue;let ok=1;for(let q=1;q<6;q++)if(inBlock(c.x+dx*q/6,c.y+dy*q/6)){ok=0;break}if(ok){bd=d2;best=o}}D.tg=best;D.tT=2.5+M.random()*2}
   const g=D.tg;if(!g){_ai(c,dt);return}
   const sp=M.hypot(c.vx,c.vy),tx=g.x+g.vx*.25,ty=g.y+g.vy*.25,diff=angN(M.atan2(ty-c.y,tx-c.x)-c.a);let st=clamp(diff*2.4,-1,1),th=1;
-  if(sp<28){D.st+=dt;if(D.st>.9){D.rev=.8;D.st=0;D.tg=null}}else D.st=0;if(D.rev>0){D.rev-=dt;th=-1;st=-st}
+  if(sp<28&&!(D.esc>0)){D.st+=dt;if(D.st>.9){D.rev=1;D.st=0;D.ban=D.tg;D.banU=R.t+5;D.tg=null;D.escS=M.random()<.5?-1:1}}else D.st=0;
+  /* stuck: back out on full lock, then drive off at an angle for a moment before hunting again */ if(D.rev>0){D.rev-=dt;th=-1;st=D.escS||-st;if(D.rev<=0)D.esc=1.3}else if(D.esc>0){D.esc-=dt;th=1;st=-(D.escS||1)*.7}
   c.steer+=(st-c.steer)*M.min(1,dt*10);c.thr=th;c.tb=M.abs(diff)<.12&&c.turbo>.3?1:0;
   const d=M.hypot(g.x-c.x,g.y-c.y),an=M.abs(diff);
   aim(c);const at=c._tg;if(c.ammo>0&&c.ft<=0&&(at&&(at.x-c.x)**2+(at.y-c.y)**2<380*380||an<.14&&d<390))shoot(c);
