@@ -395,6 +395,9 @@ W3.loaded = 1; W3.ok = 1;
 @keyframes bootP{50%{transform:scale(1.05) rotate(-2deg)}}
 @media (prefers-reduced-motion:reduce){#bootL img{animation:none}}</style>
 <script src="jss-dev.js"></script>
+<style>/* the Scrap City button rules sat inside a max-height:680px block, so taller screens (iPad mini landscape is 744) lost them */
+#tCity{grid-column:1/-1;width:100%;align-self:stretch;justify-self:stretch;min-height:clamp(64px,calc(var(--vh)*15),92px);font-size:clamp(24px,calc(var(--vh)*6),34px);line-height:1.05;background:linear-gradient(100deg,#ff4a2e,#c41c12 60%,#7a0c06);box-shadow:0 0 0 2px #ffd23f inset,0 6px 0 #5a0904,0 0 28px rgba(255,70,40,.45)}
+#tCity small{display:block;font-size:.42em;letter-spacing:.08em;opacity:.9;margin-top:4px}</style>
 </head>
 <body><div id="bootL" role="status" aria-label="Loading Wreck Rally"><img src="icon-192.png" alt=""><h1>Wreck Rally</h1><h2>Starting Engines</h2><div class="bb"><i id="bootI"></i></div><p id="bootT"></p></div><script>(()=>{const L=document.getElementById('bootL'),I=document.getElementById('bootI'),T=document.getElementById('bootT'),tips=["Bolting a machine gun to the hood...", "Pumping up the tires. Too much.", "Telling the cops to calm down.", "Polishing the dents.", "Filling the tank with something flammable.", "Teaching the rivals to drive. They refused."],t0=performance.now();let p=0,done=0,ti=Math.random()*tips.length|0;
 const tip=()=>{T.textContent=tips[ti++%tips.length]};tip();const tt=setInterval(tip,2600);
@@ -3916,6 +3919,8 @@ window.__mc=(g,L,t,W,H,y,m)=>mcScene(g,L,t,W,H,y,m);window.__wr={startPit:i=>sta
     '@keyframes jssTurnP{0%,25%{transform:rotate(-90deg)}55%,85%{transform:rotate(0)}100%{transform:rotate(-90deg)}}' +
     '#jssRot h3{margin:0;font-size:22px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 0 14px ' + col + '}' +
     '#jssRot p{margin:8px 0 0;color:#aab6c8;font-size:14px}' +
+    '#jssRot .rb{display:inline-flex;align-items:center;gap:8px;margin-top:28px;height:44px;padding:0 20px 0 16px;box-sizing:border-box;font:700 13px/1 system-ui,-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(5,6,10,.7);border:1px solid rgba(63,208,255,.65);border-radius:4px;box-shadow:0 0 14px rgba(63,208,255,.3);text-decoration:none;-webkit-tap-highlight-color:transparent}' +
+    '#jssRot .rb:active{background:rgba(63,208,255,.25)}' +
     '@media (prefers-reduced-motion:reduce){#jssRot .ph{animation:none;transform:rotate(-90deg)}#jssRot.p .ph{transform:none}#jssRot{transition:none}}' +
     (C.hideOwnTurn ? C.hideOwnTurn + '{display:none!important}' : '');
   document.head.appendChild(st);
@@ -3929,8 +3934,11 @@ window.__mc=(g,L,t,W,H,y,m)=>mcScene(g,L,t,W,H,y,m);window.__wr={startPit:i=>sta
       setInterval(function () { var e = C.title && document.querySelector(C.title); var on = !!(e && e.getClientRects().length && !e.closest('.hide') && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0'); if (on) { a.style.pointerEvents = 'none'; a.style.display = 'flex'; var rr = a.getBoundingClientRect(), hh = document.elementFromPoint(rr.left + rr.width / 2, rr.top + rr.height / 2); a.style.pointerEvents = ''; if (hh && hh !== a && !a.contains(hh) && !e.contains(hh) && !/^(CANVAS|BODY|HTML)$/.test(hh.tagName)) on = false } /* hide under panels (Settings, How To Play) opened over the title */ a.style.display = on && !rot.classList.contains('on') ? 'flex' : 'none' }, 300);
     }
     // ---- 2) Turn card ----
+    var DEV = Math.min(screen.width, screen.height) >= 600 ? 'iPad' : 'Phone';
     var want = C.orient || 'landscape', rot = document.createElement('div'); rot.id = 'jssRot'; if (want === 'portrait') rot.className = 'p';
-    rot.innerHTML = want === 'portrait' ? '<div><div class="ph"></div><h3>Turn Your Phone Upright</h3><p>The game plays in portrait</p></div>' : '<div><div class="ph"></div><h3>Turn Your Phone Sideways</h3><p>The game plays in landscape</p></div>';
+    rot.innerHTML = want === 'portrait' ? '<div><div class="ph"></div><h3>Turn Your ' + DEV + ' Upright</h3><p>The game plays in portrait</p></div>' : '<div><div class="ph"></div><h3>Turn Your ' + DEV + ' Sideways</h3><p>The game plays in landscape</p></div>';
+    // a way out from the turn card: straight back to the showcase (studio site only)
+    if (onSite && C.slug) { var rb = document.createElement('a'); rb.className = 'rb'; rb.href = '../showcase/#' + C.slug; rb.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back To Showcase</span>'; rb.addEventListener('click', function () { ui() }); rot.firstChild.appendChild(rb) }
     if (SC || C.noTurn) { rot = document.createElement('div'); rot.id = 'jssRotOff' } else document.body.appendChild(rot);
     var coarse = window.matchMedia && matchMedia('(pointer:coarse)'), lastW = 0, lastH = 0, stableT = 0, settleRaf = 0, fadeT = 0;
     function size() { var v = window.visualViewport; return [Math.round(v ? v.width : innerWidth), Math.round(v ? v.height : innerHeight)] }
