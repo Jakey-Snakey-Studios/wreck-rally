@@ -21,6 +21,36 @@
   else if (!P.family && (matchMedia('(pointer:coarse)').matches)) { P.phone = sw < 600; P.tab = sw >= 600; P.id = P.phone ? 'phone' : 'tablet'; P.name = P.phone ? 'Phone' : 'Tablet'; P.tex = 512; P.dpr = Math.min(dpr, P.phone ? 2 : 1.5) }
   try { var q = new URLSearchParams(location.search); if (q.get('dpr')) P.dpr = +q.get('dpr') } catch (e) {}
   window.JSS_DEV = P;
+  // ---- Crash notes: a small record of each session that survives a crash. Three-finger tap shows it.
+  (function () {
+    var K = 'jss.diag', slug = location.pathname.split('/').filter(Boolean)[0] || 'home', log = [];
+    try { log = JSON.parse(localStorage.getItem(K)) || [] } catch (e) {}
+    var pv = log[log.length - 1]; if (pv && !pv.end) pv.crash = 1;
+    var cur = { slug: slug, dev: P.name, dpr: P.dpr, start: Date.now(), t: 0, fps: 0, err: [], ev: [] }; log.push(cur); while (log.length > 8) log.shift();
+    function save() { try { localStorage.setItem(K, JSON.stringify(log)) } catch (e) {} }
+    var fr = 0, l0 = performance.now(); (function tk() { fr++; requestAnimationFrame(tk) })();
+    setInterval(function () { var n = performance.now(); cur.fps = Math.round(fr * 1000 / (n - l0)); fr = 0; l0 = n; cur.t = Math.round((Date.now() - cur.start) / 1000);
+      cur.vw = innerWidth + 'x' + innerHeight; if (window.JSS_DIAG) try { cur.g = JSS_DIAG() } catch (e) {} save() }, 2000);
+    window.JSS_NOTE = function (s) { cur.ev.push(Math.round((Date.now() - cur.start) / 1000) + 's ' + s); if (cur.ev.length > 12) cur.ev.shift(); save() };
+    addEventListener('error', function (e) { cur.err.push(String(e.message || e).slice(0, 140) + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno); if (cur.err.length > 6) cur.err.shift(); save() });
+    addEventListener('unhandledrejection', function (e) { cur.err.push('Promise: ' + String(e.reason && (e.reason.message || e.reason)).slice(0, 140)); if (cur.err.length > 6) cur.err.shift(); save() });
+    document.addEventListener('webglcontextlost', function () { JSS_NOTE('Graphics Reset') }, true);
+    addEventListener('pagehide', function () { cur.end = 1; save() });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { cur.end = 1; save() } else { cur.end = 0; save() } });
+    var box = null;
+    function show() {
+      if (box) { box.remove(); box = null; return }
+      box = document.createElement('div'); box.id = 'jssDiag';
+      box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(8,9,12,.94);color:#e8ecf2;font:12px/1.45 ui-monospace,Menlo,monospace;padding:18px 22px;overflow:auto;-webkit-user-select:text;user-select:text';
+      var h = '<div style="font:700 16px system-ui;margin-bottom:8px">Crash Notes · ' + P.name + ' · Sharpness ' + P.dpr + ' · Tap To Close</div>';
+      for (var i = log.length - 1; i >= 0; i--) { var r = log[i], g = r.g ? JSON.stringify(r.g) : '';
+        h += '<div style="margin:8px 0;padding:8px 10px;border-left:3px solid ' + (r.crash ? '#ff5a4f' : r === cur ? '#4fc3ff' : '#555') + '">' +
+          '<b>' + r.slug + '</b> · ' + new Date(r.start).toLocaleTimeString() + ' · ' + r.t + ' s · ' + r.fps + ' fps · ' + (r.vw || '') + (r.crash ? ' · <b style="color:#ff5a4f">Ended Unexpectedly</b>' : r === cur ? ' · Now' : '') +
+          (g ? '<br>' + g.replace(/</g, '&lt;') : '') + (r.ev.length ? '<br>' + r.ev.join(' | ') : '') + (r.err.length ? '<br><span style="color:#ff9a8f">' + r.err.join('<br>').replace(/</g, '&lt;') + '</span>' : '') + '</div>' }
+      box.innerHTML = h; box.addEventListener('click', show); document.body.appendChild(box) }
+    addEventListener('touchstart', function (e) { if (e.touches.length === 3) show() }, { passive: true, capture: true });
+    addEventListener('keydown', function (e) { if (e.key === 'F9') show() });
+  })();
   // ---- Home Screen fit: some iOS versions give installed web apps a viewport that stops short of the bottom.
   var sa = (navigator.standalone === true) || (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches));
   if (!sa) return;
@@ -29,10 +59,9 @@
   de.appendChild(pr);
   var d = Object.getOwnPropertyDescriptor(window, 'innerHeight') || Object.getOwnPropertyDescriptor(Window.prototype, 'innerHeight');
   var raw = function () { return d && d.get ? d.get.call(window) : de.clientHeight };
-  var H = 0, lastW = -1, st = document.createElement('style'); de.appendChild(st);
-  function measure() { // only when the width changes (a real rotation); height-only resizes are ignored, so nothing can bounce
-    var w = window.innerWidth; if (w === lastW) return false; lastW = w;
-    var ih = raw(), p = pr.offsetHeight, cap = (w > ih ? sw : sh) + 2;
+  var H = 0, st = document.createElement('style'); de.appendChild(st);
+  function measure() { // cheap; the page is only touched when the answer actually changes
+    var w = window.innerWidth, ih = raw(), p = pr.offsetHeight, cap = (w > ih ? sw : sh) + 2;
     var h = (p > ih + 16 && p - ih < 160 && p <= cap) ? p : 0; if (h === H) return false; H = h; return true }
   try { Object.defineProperty(window, 'innerHeight', { configurable: true, get: function () { return H || raw() } }) } catch (e) {}
   function fit(el) { var c; if (el.dataset.jssFit) { el.style.height = H ? H + 'px' : ''; el.style.bottom = H ? 'auto' : ''; return }
@@ -46,7 +75,7 @@
   function check() { if (measure()) all() }
   measure();
   addEventListener('DOMContentLoaded', function () { all(); try { new MutationObserver(added).observe(document.body, { childList: true }) } catch (e) {} });
-  addEventListener('load', all); addEventListener('resize', check);
+  addEventListener('load', function () { check(); all(); setTimeout(check, 400); setTimeout(check, 1200) }); addEventListener('resize', check);
   addEventListener('orientationchange', function () { setTimeout(check, 300); setTimeout(check, 900) });
 })();
 </script>
