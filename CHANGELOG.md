@@ -1,5 +1,11 @@
 # Wreck Rally Changelog
 
+## 0.9.2 — 2026-12-11 · iPad Polish
+- Steadier on iPads: the old track's picture is let go before the next race loads, the car paint cache has a size limit, and the garage keeps only one spinning car in memory at a time.
+- The touch buttons around the right thumb no longer overlap on iPads, and long names like Shotgun fit on their buttons.
+- Race briefing on iPads: the full mission name and track fit at the top, and the rival cards fill the screen.
+- The Auto Fire label is bigger on iPads.
+
 ## 0.9.1 — 2026-12-10 · Real Music
 - The beeping chiptune loop is gone. 12 real rock and metal tracks (CC0, from OpenGameArt): separate shuffles for races, Scrap City, boss fights and menus.
 - Settings > Music: play every track and keep or cut it. Cut tracks never play.

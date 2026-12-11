@@ -5,6 +5,12 @@ The feel to aim for: a progressive time waster like a good 2000s PC game. One mo
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.9.2 (iPad Polish, Dec 11, 2026)
+- [x] Graphics memory: old track canvas freed before the next race, paint-tint cache capped by size (48 MB on the iPad mini profile), turntable sheets decoded one car at a time
+- [x] iPad touch wheel: square kit tiles spaced so they no longer overlap, labels fitted to the tile
+- [x] iPad race briefing: header fits, rival cards fill the column; Auto Fire tag 13 px
+- [ ] Still to see on a real iPad mini 6: a 30 minute session with Frame Counter on (memory, heat, frame drops)
+
 ## Done In 0.9.0 (Release Candidate 1, Dec 10, 2026)
 - [x] App build copied only 4 files (the cars, textures and sounds were missing): `app/copy-web.mjs` now copies the whole game
 - [x] Bundle ID moved to `com.jakeysnakeystudios.wreckrally` (Capacitor, Xcode project, Codemagic)

@@ -1728,7 +1728,7 @@ const STORY=[
  ['The End Of The Road','Beat the boss of The Void. There is nothing after this. Except more racing. There is always more racing.',()=>!!S.wd.beat[5],()=>S.wd.beat[5]?'1/1':'0/1',100000]];
 const golds=()=>Object.values(S.med||{}).filter(v=>v>=3).length;
 // ---------- 1.0: driver name, records, trophies, credits, version ----------
-const VERSION='0.9.1';
+const VERSION='0.9.2';
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PN=()=>((S&&S.name)||'').trim()||'Driver';
 let lsub='stand';
