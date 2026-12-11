@@ -4,7 +4,7 @@
   "private": true,
   "description": "App Store build of Wreck Rally (Capacitor wrapper)",
   "scripts": {
-    "sync-web": "rm -rf www && mkdir -p www && cp ../index.html ../atlas.webp ../icon.png ../privacy.html www/",
+    "sync-web": "node copy-web.mjs ..",
     "ios": "npm run sync-web && npx cap sync ios && npx cap open ios",
     "sync": "npm run sync-web && npx cap sync ios"
   },

@@ -10,7 +10,7 @@ workflows:
     environment:
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.jacobdalimonte.wreckrally
+        bundle_identifier: com.jakeysnakeystudios.wreckrally
       vars:
         APP_DIR: app
         APP_STORE_APPLE_ID: 0   # replace with the app's Apple ID from App Store Connect (App Information page)

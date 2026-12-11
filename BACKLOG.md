@@ -1,0 +1,38 @@
+# Wreck Rally Backlog
+
+Goal: Release 1.0 on the App Store, paid up front, no in-app purchases (Jacob, Dec 10, 2026).
+The feel to aim for: a progressive time waster like a good 2000s PC game. One more race, one more upgrade, one more boss.
+
+P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
+
+## Done In 0.9.0 (Release Candidate 1, Dec 10, 2026)
+- [x] App build copied only 4 files (the cars, textures and sounds were missing): `app/copy-web.mjs` now copies the whole game
+- [x] Bundle ID moved to `com.jakeysnakeystudios.wreckrally` (Capacitor, Xcode project, Codemagic)
+- [x] Studio developer tools left out of the App Store build; dev purchase mode off
+- [x] Close Game hidden in the App Store build (iOS apps never quit themselves)
+- [x] In-game Credits (Settings > Credits) for every CC BY asset
+- [x] Driver name is editable (Settings > Driver Name), no longer fixed
+- [x] Story mode: 7 goals grew to 18, running through all six worlds, the Base, collections and the city
+- [x] Ladder > Records: career stats page (play time, wins, wrecks, earnings, stashes, turfs and more)
+- [x] Ladder > Trophies: 30 trophies with cash rewards
+- [x] Settings: Volume (100/75/50/25%) and Reduce Motion (Auto/On/Off; turns off screen shake, softens flashes)
+- [x] Tap targets: sub tabs and edition chips 44 px on tablets
+- [x] Store listing rewritten for 1.0 (paid, current features, no car jacking, review notes), privacy page updated
+- [x] New App Store screenshots from this build (iPhone 6.9 inch and iPad 13 inch)
+
+## P1: Before Submitting 1.0
+- [ ] **Music.** The race music is a single-oscillator chiptune loop made in code, which fails the studio audio rules. Needs Jacob's 2–3 reference tracks, then a 8–10 track shortlist, an in-game Music screen to audition (keep or cut), separate menu, race and city tracks, and ducking under the announcer
+- [ ] Music Volume separate from the master Volume (comes with the new music player)
+- [ ] Real-device pass on the iPad mini and an iPhone: a 30-minute session for heat, memory and frame drops
+- [ ] First TestFlight build through Codemagic (needs the Apple Developer account; point Codemagic at this repo and fill in `APP_STORE_APPLE_ID`)
+- [ ] Game Center: create the 3 leaderboards and 8 achievements in App Store Connect
+
+## P2: Jacob Asked For
+- [ ] More smashable zones in the city (Jakey loves the destruction)
+- [ ] Main guns: longer range, more dynamic lighting, more damage to city traffic
+
+## P3: Polish
+- [ ] Garage Race tab on iPad: the Scrap City card leaves empty space on the right; a bigger city map would fill it
+- [ ] Base room names and a few garage labels still use small tracked capitals; switch to Title Case
+- [ ] Control hints that retire after a move is done twice (type rules section 5)
+- [ ] Trophies to Game Center achievements (only 8 of 30 are mapped today)

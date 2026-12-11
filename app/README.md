@@ -18,7 +18,7 @@ npm run ios
 That copies the latest game into the app, sets up the iOS project and opens it in Xcode.
 
 In Xcode:
-1. Click App in the left sidebar, then the Signing & Capabilities tab. Pick your team. The bundle ID is com.jacobdalimonte.wreckrally (change it if Apple says it is taken).
+1. Click App in the left sidebar, then the Signing & Capabilities tab. Pick your team. The bundle ID is com.jakeysnakeystudios.wreckrally (change it if Apple says it is taken).
 2. Check that Game Center is listed under capabilities (it comes from App.entitlements). If not, click + Capability and add Game Center.
 3. Plug in your iPhone or iPad, pick it at the top and press Run to test.
 4. When it plays well: Product > Archive, then Distribute App > App Store Connect.
