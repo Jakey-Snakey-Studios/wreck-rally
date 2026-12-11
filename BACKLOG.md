@@ -21,8 +21,8 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [x] New App Store screenshots from this build (iPhone 6.9 inch and iPad 13 inch)
 
 ## P1: Before Submitting 1.0
-- [ ] **Music.** The race music is a single-oscillator chiptune loop made in code, which fails the studio audio rules. Needs Jacob's 2–3 reference tracks, then a 8–10 track shortlist, an in-game Music screen to audition (keep or cut), separate menu, race and city tracks, and ducking under the announcer
-- [ ] Music Volume separate from the master Volume (comes with the new music player)
+- [x] **Music (0.9.1):** 12 CC0 rock and metal tracks, Music screen to keep or cut, Music Volume. Jacob still to audition and cut what he doesn't like. Was: The race music is a single-oscillator chiptune loop made in code, which fails the studio audio rules. Needs Jacob's 2–3 reference tracks, then a 8–10 track shortlist, an in-game Music screen to audition (keep or cut), separate menu, race and city tracks, and ducking under the announcer
+- [x] Music Volume separate from the master Volume
 - [ ] Real-device pass on the iPad mini and an iPhone: a 30-minute session for heat, memory and frame drops
 - [ ] First TestFlight build through Codemagic (needs the Apple Developer account; point Codemagic at this repo and fill in `APP_STORE_APPLE_ID`)
 - [ ] Game Center: create the 3 leaderboards and 8 achievements in App Store Connect

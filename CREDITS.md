@@ -16,3 +16,18 @@ Other cars use CC0 models: Quaternius LowPoly Cars and Free Low Poly Vehicles Pa
 Asphalt, grass, dirt, concrete and sand textures from Poly Haven (polyhaven.com), CC0. Resized and tinted.
 
 three.js, MIT licence (lib/THREE-LICENSE.txt).
+
+## Music
+All CC0 (public domain), from OpenGameArt.org via the zuujis-cc0 mirror on GitHub. Trimmed, level-matched to about -16 LUFS and re-encoded for the game.
+- Super Wreck Roadway by Umplix
+- Speedway by Umplix
+- Rock Run by Umplix
+- Electric Rock by Pro Sensory (Alex McCulloch)
+- Hot Roadway by MintoDog
+- Downtown Destruction by Ragnar Random
+- Rock City Ransom by Ragnar Random
+- W4CK (Punk Metal) by madworldgames
+- Plutonian Thrash by Ragnar Random
+- Boss Battle 8 (Metal) by nene
+- Boss Battle 9 (Metal) by nene
+- Untitled Metal Track by Kistol
