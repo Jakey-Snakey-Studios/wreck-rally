@@ -1,5 +1,11 @@
 # Wreck Rally Changelog
 
+## 0.9.7 — 2026-12-12 · Menu Polish, Hints That Retire, Lab Sounds
+- Settings, pause and results screens get the same polish as the title and Garage: headings in Title Case instead of all capitals, no text smaller than 13 px, buttons at least 44 px tall on touch screens (Settings buttons were 34 px on phones), numbers that don't shift, long labels and names that wrap instead of being cut off, and the same press and yellow keyboard-focus outline as the title buttons. The pause buttons slide in one after another.
+- Results: "After Action Report" is readable (it was about 9 px on phones), "(Already Earned)" and the city payout cap line are in Title Case.
+- Control hints retire: "Steer Your Wreck" and "Stop Inside To Hide" stop showing once you've done that move twice. Remembered in your save.
+- Physics Lab has sound: brick walls hit with the game's recorded wall impact, glass, barrels and metal with its recorded crashes (same takes as `sfx2.mp3` in the game), wood with the game's recorded wood knock. Quieter further from the car, at most 8 at once, with a Sound On/Off button.
+
 ## 0.9.6 — 2026-12-12 · Garage Showroom Fix, Menu Polish
 - Garage showroom: flicking quickly through cars no longer flashes the flat 2D car while the 3D one loads. The new car's 3D picture shows first, then its turntable fades in; if nothing for the new car has arrived yet, the last 3D car stays on the stand, dimmed, with "Loading". The next cars in the list are fetched ahead of time, and clicking fast cancels the loads you skipped.
 - Title screen: the buttons and tagline slide in one after another, the tagline wraps evenly, buttons press in with a quick, interruptible animation, and keyboard focus shows a yellow outline.

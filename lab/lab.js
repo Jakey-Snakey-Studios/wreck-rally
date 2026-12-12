@@ -108,7 +108,7 @@ function release(p, vx, vy, spin) {
   const sw = shards > 1 ? p.w / 3 : p.w;
   const cd = (K.round ? RAPIER.ColliderDesc.ball(sw / 2) : RAPIER.ColliderDesc.cuboid(sw / 2, p.h / 2)).setDensity(K.m / (p.w * p.h)).setFriction(.6).setRestitution(.15); if (K.over) cd.setCollisionGroups(G_ROOF); world.createCollider(cd, b);
   q.b = b; q.sw = sw; active.push(q) }
- dust(p.x, p.y, K.shard ? '#dff6ff' : K.col[0], K.shard ? 6 : 4); hitSound(K.snd);
+ dust(p.x, p.y, K.shard ? '#dff6ff' : K.col[0], K.shard ? 6 : 4); hitSound(K.snd, p.x, p.y);
  while (active.length > CAP) settle(active[0]);
 }
 // a moving piece settles: stamped into the rubble picture, physics body removed
@@ -203,8 +203,27 @@ const FX = []; for (let i = 0; i < 160; i++) FX.push({t: 0});
 let fxI = 0, shk = 0;
 function dust(x, y, col, n) { for (let i = 0; i < n; i++) { const f = FX[fxI = (fxI + 1) % FX.length]; Object.assign(f, {x, y, vx: rnd(-3, 3), vy: rnd(-3, 3), t: rnd(.4, .9), T: .9, r: rnd(.4, 1.1), col}) } }
 function shake(s) { shk = M.max(shk, s) }
-// sounds: Wreck Rally's own recorded effects sprite (sfx2.mp3) is not mapped in the lab yet, so the lab is silent for now
-function hitSound() {}
+// sounds: Wreck Rally's own recorded effects, never synthesized. Wall and crash hits come from the game's sprite (sfx2.mp3) at the
+// same offsets the game uses (FXI in index.html); wood is the game's own recorded wood sample (window.SND.wood, copied to wood.mp3).
+// Glass, barrels and metal use the crash takes, like smash.js does in the game.
+const FXI = {crash1: [2.2986, .2865], crash2: [2.7351, .36], crash3: [3.2451, .8], wall: [5.1817, .55], thud: [5.8817, .3]};
+const SNDMAP = {brick: [['wall'], .75, .1], glass: [['crash1', 'crash2'], .55, .07], metal: [['crash2', 'crash3'], .6, .07],
+ wood: [['wood'], .55, .12], cloth: [['thud'], .3, .12], soft: [['thud'], .22, .12]};   // kind: [takes, volume, min gap in s]
+let AC = null, MG = null, FXB = null, WOODB = null, sndOn = true;
+const SLAST = {}; let sVoices = [];
+function audioUnlock() { if (AC) { if (AC.state === 'suspended') AC.resume(); return } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+ AC = new C(); MG = AC.createGain(); MG.gain.value = .8; MG.connect(AC.destination);
+ const ld = (u, f) => fetch(u).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => AC.decodeAudioData(b, f, () => {})).catch(() => {});
+ ld('../sfx2.mp3', b => FXB = b); ld('wood.mp3', b => WOODB = b) }
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, audioUnlock, {passive: true});
+function hitSound(kind, x, y) { const S = SNDMAP[kind]; if (!S || !AC || !sndOn) return; const now = AC.currentTime;
+ if (now - (SLAST[kind] || -9) < S[2]) return; sVoices = sVoices.filter(t => t > now); if (sVoices.length >= 8) return;   // at most 8 at once
+ let v = S[1]; if (car && x !== undefined) { const t = car.translation(); v *= clamp(1.15 - M.hypot(x - t.x, y - t.y) / 60, .15, 1) }
+ const take = S[0][M.random() * S[0].length | 0], s = AC.createBufferSource(), gn = AC.createGain(); let dur;
+ if (take === 'wood') { if (!WOODB) return; s.buffer = WOODB; dur = WOODB.duration } else { if (!FXB) return; s.buffer = FXB; dur = FXI[take][1] + .05 }
+ const rate = rnd(.9, 1.12); s.playbackRate.value = rate; gn.gain.value = v; s.connect(gn); gn.connect(MG);
+ try { if (take === 'wood') s.start(now); else s.start(now, M.max(0, FXI[take][0] - .02), dur) } catch (e) { return }
+ SLAST[kind] = now; sVoices.push(now + dur / rate) }
 
 // ---------------------------------------------------------------- camera and drawing
 let CAM = {x: 103, y: 120, z: 9};
@@ -254,6 +273,7 @@ async function boot() {
  IMG = {asph, conc, grass}; if (carB) IMG.carC = paintCar(carB, carP, '#d8322a');
  buildTown(); await initPhys(); EQ = evq(); bakeGround(); bakeIntact(); bindTouch();
  $('reset').onclick = resetTown; $('rc').onclick = resetCar; $('load').remove();
+ const sb = $('snd'); sb.onclick = () => { sndOn = !sndOn; sb.textContent = sndOn ? 'Sound On' : 'Sound Off'; sb.setAttribute('aria-pressed', sndOn) };
  window.__lab = {get world() { return world }, car, PIECES, active, stats, get FPS() { return FPS }, release, CAP, inp, keys, touch, drive: s => { Object.assign(keys, s) }};
  requestAnimationFrame(t => { last = t; requestAnimationFrame(frame) });
 }
