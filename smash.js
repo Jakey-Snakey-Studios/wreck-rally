@@ -14,7 +14,7 @@
  if (!on) return;
  const M = Math, TAU = M.PI * 2, PPM = 10;            // 10 game pixels per metre (a car is 42 px, about 4.2 m)
  const DEV = window.JSS_DEV || {}, MOBILE = !!(DEV.phone || DEV.tab || matchMedia('(pointer:coarse)').matches);
- const CAP = MOBILE ? 110 : 220, ZPX = MOBILE ? 5 : 7, NEAR = 1500, FAR = 2600;
+ const CAP = MOBILE ? 110 : 200, ZPX = MOBILE ? 5 : 6, NEAR = 1150, FAR = 1900, TS = 192;   // TS: picture tile size in pixels
  let RAPIER = null;
  import('./lab/rapier2d.mjs').then(async m => { RAPIER = m.default; await RAPIER.init(); S.ready = true; if (S.want) S.start(S.want) }).catch(e => console.warn('smash: physics failed to load', e));
 
@@ -37,6 +37,7 @@
   trash: {col: ['#d9d2c2', '#8a8a8a', '#c43a2a', '#e0c040'], m: .05, slow: 0, line: '#0000', snd: 'none'},
  };
  const OPEN = {vacant: 1, site: 1, junk: 1, yard: 1, lot: 1, plaza: 1, park: 1, gas: 1, court: 1};
+ const QB = [];   // blocks waiting to be built, one per step
  let A = null, world = null, EQ = null, fixedB = null, zones = new Map(), active = [], proxies = new Map(), PEND = [], BY = new Map(), scanT = 0, smashedMe = 0;
  S.stats = {smashed: 0, peak: 0, zones: 0, pieces: 0, ms: 0, steps: 0};
 
@@ -45,7 +46,7 @@
   A = api; world = new RAPIER.World({x: 0, y: 0}); EQ = new RAPIER.EventQueue(true); fixedB = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
   smashedMe = 0; S.live = true; scanT = 0;
  };
- S.stop = () => { S.live = false; if (world) { try { world.free() } catch (e) {} } world = null; zones.clear(); active.length = 0; proxies.clear(); BY.clear(); PEND.length = 0 };
+ S.stop = () => { S.live = false; QB.length = 0; if (world) { try { world.free() } catch (e) {} } world = null; zones.clear(); active.length = 0; proxies.clear(); BY.clear(); PEND.length = 0 };
 
  // ---------------------------------------------------------------- zone content (metres, block-local)
  function rng(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => ((s = (s ^ (s << 13)) >>> 0, s = (s ^ (s >>> 17)) >>> 0, s = (s ^ (s << 5)) >>> 0) / 4294967296) }
@@ -91,7 +92,7 @@
  }
  // a rubble patch (no intact pieces) for things that were not in a zone: fallen trees, smashed benches and bins
  function patchAt(gx, gy) { const S0 = 240, kx = M.floor(gx / S0), ky = M.floor(gy / S0), key = 'p' + kx + ',' + ky; let z = zones.get(key);
-  if (!z) { z = {b: {x: kx * S0, y: ky * S0, w: S0, h: S0}, x: kx * S0, y: ky * S0, W: S0 / PPM, H: S0 / PPM, P: [], patch: 1}; z.cv = canvas(1, 1); z.g = z.cv.getContext('2d'); z.rub = canvas(z.W * ZPX, z.H * ZPX); z.gr = z.rub.getContext('2d'); z.gr.scale(ZPX, ZPX); zones.set(key, z) }
+  if (!z) { z = {b: {x: kx * S0, y: ky * S0, w: S0, h: S0}, x: kx * S0, y: ky * S0, W: S0 / PPM, H: S0 / PPM, P: [], patch: 1, T: new Map()}; zones.set(key, z) }
   return z }
  // throw a set of loose pieces (metres, world) as if just broken
  function burst(list, vx, vy, by, snd, gx, gy) { for (const [k, x, y, w, h, a, col] of list) { const K = KIND[k], b = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y).setRotation(a).setLinearDamping(K.soft ? 3.2 : 2.2).setAngularDamping(2.5).setLinvel(vx * (.6 + M.random() * .5) + (M.random() - .5) * 5, vy * (.6 + M.random() * .5) + (M.random() - .5) * 5).setAngvel((M.random() - .5) * 10));
@@ -110,7 +111,7 @@
   if (p.ty === 'bench') list = [['plank', x - sa * .22, y + ca * .22, 3.1, .3, a], ['plank', x + sa * .22, y - ca * .22, 3.1, .3, a], ['leg', x + ca * 1.2, y + sa * 1.2, .25, .7, a], ['leg', x - ca * 1.2, y - sa * 1.2, .25, .7, a]];
   else { list = [['binb', x, y, 1.6, 0, a]]; for (let i = 0; i < 6; i++) list.push(['trash', x + (M.random() - .5), y + (M.random() - .5), .35, .25, M.random() * 3]) }
   burst(list, vx, vy, by, p.ty === 'bench' ? 'wood' : 'crash', p.x, p.y) }
- function dropZone(z) { for (const p of z.P) if (p.st === 0 && p.c) { BY.delete(p.c.handle); try { world.removeCollider(p.c, false) } catch (e) {} } for (const q of active.slice()) if (q.z === z) settle(q, true); if (z.cv) z.cv.width = 0; if (z.rub) z.rub.width = 0; S.stats.pieces -= z.P.length }
+ function dropZone(z) { for (const p of z.P) if (p.st === 0 && p.c) { BY.delete(p.c.handle); try { world.removeCollider(p.c, false) } catch (e) {} } for (const q of active.slice()) if (q.z === z) settle(q, true); for (const t of z.T.values()) t.c.width = 0; z.T.clear(); S.stats.pieces -= z.P.length }
 
  // ---------------------------------------------------------------- baked pictures per zone
  function canvas(w, h) { const c = document.createElement('canvas'); c.width = M.max(1, M.ceil(w)); c.height = M.max(1, M.ceil(h)); return c }
@@ -121,9 +122,13 @@
    if (K.x) { g.beginPath(); g.moveTo(-w / 2, -p.h / 2); g.lineTo(w / 2, p.h / 2); g.moveTo(w / 2, -p.h / 2); g.lineTo(-w / 2, p.h / 2); g.stroke() }
    if (p.k === 'glass') { g.fillStyle = '#ffffffa0'; g.fillRect(-w / 2, -p.h / 2, w * .3, p.h * .45) } }
   g.restore() }
- function bake(z) { z.cv = canvas(z.W * ZPX, z.H * ZPX); const g = z.cv.getContext('2d'); g.scale(ZPX, ZPX); for (const p of z.P) drawPiece(g, p, p.x, p.y, p.a); z.g = g;
-  z.rub = canvas(z.W * ZPX, z.H * ZPX); z.gr = z.rub.getContext('2d'); z.gr.scale(ZPX, ZPX) }
- function erase(p) { const g = p.z.g; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.globalCompositeOperation = 'destination-out'; g.fillRect(-p.w / 2 - .15, -p.h / 2 - .15, p.w + .4, p.h + .4); g.restore() }
+ // each zone's picture is cut into TS-pixel tiles (intact pieces and rubble in one layer), made only where something is drawn
+ function tileFor(z, i, j) { const k = j * 1000 + i; let t = z.T.get(k); if (!t) { const c = canvas(TS, TS), g = c.getContext('2d'); g.setTransform(ZPX, 0, 0, ZPX, -i * TS, -j * TS); z.T.set(k, t = {c, g, i, j}) } return t }
+ function eachTile(z, x, y, r, make, fn) { const i0 = M.max(0, M.floor((x - r) * ZPX / TS)), i1 = M.floor((x + r) * ZPX / TS), j0 = M.max(0, M.floor((y - r) * ZPX / TS)), j1 = M.floor((y + r) * ZPX / TS);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const t = make ? tileFor(z, i, j) : z.T.get(j * 1000 + i); if (t) fn(t.g) } }
+ function bake(z) { z.T = new Map(); for (const p of z.P) eachTile(z, p.x, p.y, M.max(p.w, p.h) * .75, true, g => drawPiece(g, p, p.x, p.y, p.a)) }
+ function erase(p) { eachTile(p.z, p.x, p.y, M.max(p.w, p.h) * .8, false, g => { g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.globalCompositeOperation = 'destination-out'; g.fillRect(-p.w / 2 - .15, -p.h / 2 - .15, p.w + .4, p.h + .4); g.restore() }) }
+ function stamp(z, q, x, y, a) { eachTile(z, x, y, M.max(q.w, q.h) * .75, true, g => { g.globalAlpha = .9; drawPiece(g, q, x, y, a, q.w); g.globalAlpha = 1 }) }
 
  // ---------------------------------------------------------------- breaking and settling
  function release(p, vx, vy, by) {   // vx, vy in metres per second
@@ -142,7 +147,7 @@
   if (by && by.player && R) { smashedMe++; if (smashedMe % 40 === 0) { try { A.pop(gx, gy - 30, 'SMASH x' + smashedMe, '#ffb22e', 1); R.pk.push({x: gx, y: gy, ty: 'cash', rt: 0, once: 1, v: 50 * ((R.o.tier || 0) + 1)}) } catch (e) {} } if (K.m > 1.5) { const cam = A.cam(); cam.sh = M.max(cam.sh, 3) } }
   while (active.length > CAP) settle(active[0]);
  }
- function settle(q, gone) { const i = active.indexOf(q); if (i >= 0) active.splice(i, 1); if (!q.b) return; if (!gone && !q.z) { const t = q.b.translation(); q.z = patchAt(t.x * PPM, t.y * PPM) } if (!gone && q.z) { const t = q.b.translation(), z = q.z, g = z.gr; g.globalAlpha = .9; drawPiece(g, q, t.x - z.x / PPM, t.y - z.y / PPM, q.b.rotation(), q.w); g.globalAlpha = 1 } try { world.removeRigidBody(q.b) } catch (e) {} q.b = null }
+ function settle(q, gone) { const i = active.indexOf(q); if (i >= 0) active.splice(i, 1); if (!q.b) return; if (!gone && !q.z) { const t = q.b.translation(); q.z = patchAt(t.x * PPM, t.y * PPM) } if (!gone && q.z) { const t = q.b.translation(), z = q.z, lx = t.x - z.x / PPM, ly = t.y - z.y / PPM; if (lx > -1 && ly > -1 && lx < z.W + 1 && ly < z.H + 1) stamp(z, q, lx, ly, q.b.rotation()) } try { world.removeRigidBody(q.b) } catch (e) {} q.b = null }
 
  // ---------------------------------------------------------------- each game step
  const box = new Map();
@@ -151,9 +156,10 @@
   // stream zones round the player
   if ((scanT -= dt) <= 0) { scanT = .5;
    for (const b of R.T.blocks) { if (!OPEN[b.kind] || b.w < 120 || b.h < 120) continue; const dx = M.max(0, M.abs(me.x - (b.x + b.w / 2)) - b.w / 2), dy = M.max(0, M.abs(me.y - (b.y + b.h / 2)) - b.h / 2), d = M.hypot(dx, dy), key = b.id ?? (b.x + ',' + b.y);
-    if (d < NEAR && !zones.has(key)) { const z = buildZone(b); zones.set(key, z) } else if (d > FAR && zones.has(key)) { const z = zones.get(key); if (z) dropZone(z); zones.delete(key) } }
-   for (const [key, z] of zones) if (z && z.patch && M.hypot(z.x + 120 - me.x, z.y + 120 - me.y) > FAR + 400) { z.rub.width = 0; zones.delete(key) }
+    if (d < NEAR && !zones.has(key)) { if (!QB.includes(b)) QB.push(b) } else if (d > FAR && zones.has(key)) { const z = zones.get(key); if (z) dropZone(z); zones.delete(key) } }
+   for (const [key, z] of zones) if (z && z.patch && M.hypot(z.x + 120 - me.x, z.y + 120 - me.y) > FAR + 400) { for (const t of z.T.values()) t.c.width = 0; zones.delete(key) }
    S.stats.zones = zones.size }
+  if (QB.length) { const b = QB.shift(), key = b.id ?? (b.x + ',' + b.y); if (!zones.has(key)) zones.set(key, buildZone(b)) }
   // kinematic stand-ins for nearby cars
   const seen = new Set();
   for (const c of R.cars) { if ((c.x - me.x) ** 2 + (c.y - me.y) ** 2 > 900 * 900) continue; seen.add(c); let pb = proxies.get(c);
@@ -181,7 +187,8 @@
  // ---------------------------------------------------------------- drawing (game pixels, under the cars)
  S.draw = (cx, cam, vw, vh) => {
   if (!world) return; cx.save(); cx.imageSmoothingEnabled = true;
-  for (const z of zones.values()) { if (!z) continue; const w = z.W * PPM, h = z.H * PPM; if (z.x > cam.x + vw || z.x + w < cam.x - vw || z.y > cam.y + vh || z.y + h < cam.y - vh) continue; cx.drawImage(z.rub, z.x, z.y, w, h); if (!z.patch) cx.drawImage(z.cv, z.x, z.y, w, h) }
+  const tw = TS / ZPX * PPM; for (const z of zones.values()) { if (!z) continue; const w = z.W * PPM, h = z.H * PPM; if (z.x > cam.x + vw || z.x + w < cam.x - vw || z.y > cam.y + vh || z.y + h < cam.y - vh) continue;
+   for (const t of z.T.values()) { const x = z.x + t.i * tw, y = z.y + t.j * tw; if (x > cam.x + vw || x + tw < cam.x - vw || y > cam.y + vh || y + tw < cam.y - vh) continue; cx.drawImage(t.c, x, y, tw, tw) } }
   cx.scale(PPM, PPM); for (const q of active) { const t = q.b.translation(); if (M.abs(t.x * PPM - cam.x) < vw && M.abs(t.y * PPM - cam.y) < vh) drawPiece(cx, q, t.x, t.y, q.b.rotation(), q.w) }
   cx.restore();
  };
