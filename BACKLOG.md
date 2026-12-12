@@ -42,3 +42,9 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [ ] Base room names and a few garage labels still use small tracked capitals; switch to Title Case
 - [ ] Control hints that retire after a move is done twice (type rules section 5)
 - [ ] Trophies to Game Center achievements (only 8 of 30 are mapped today)
+
+## Physics Lab (Dec 12, 2026)
+- [x] Test page at `lab/` (not linked from the game): one town block with brick walls, picket fences, glass shop fronts, sheds and houses with roofs, market stalls, crate yards and barrels, all breakable with Rapier 2D physics. Same tricks as the Godot PC build: pieces frozen until hit (drawn as one baked picture), a cap on moving pieces (110 on phones and tablets), settled pieces stamped into a rubble picture, and a plough ahead of the car. Roof panels are overhead: driving under one knocks it off. Laptop test at iPad mini size: about 1,870 pieces, physics 2.5 to 3.4 ms per frame, up to 48 pieces moving.
+- [ ] Jacob plays it on the iPad mini and the laptop; if it feels right, bring it into Scrap City and the arenas (the 2D game would use it as is; Scrap Dome needs the 3D version of Rapier)
+- [ ] Lab is silent: map the recorded crash sounds from `sfx2.mp3` (brick, wood, glass, metal)
+
