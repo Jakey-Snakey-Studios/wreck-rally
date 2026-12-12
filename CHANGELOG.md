@@ -1,5 +1,13 @@
 # Wreck Rally Changelog
 
+## 0.9.4 — 2026-12-12 · Bigger Guns, Bigger Booms
+- Main guns reach 50% further in Scrap City (20% further in races), and Auto Fire locks on to any car you can see ahead. It never fires at cars off the screen, so on a short iPhone screen it only shoots what you can see.
+- City traffic goes down faster to your guns: everyday cars, buses and junkers take 80% more damage, cops 35% more. A small car is gone in about a second of machine gun.
+- Gunfire lights up the city: a bigger, flickering muzzle flash thrown ahead of the car, brighter tracers, and a flash of light wherever a round lands (walls, cars, the street). Most noticeable at night.
+- Bigger explosions: a larger fireball, flying embers, more smoke and debris, two shock rings, a wider scorch mark and a brighter light flash. Your own explosions hold the frame for 50 ms (hit-stop) so they land with a thump.
+- Explosions smash Smash Zones: fences, walls, crates, stalls, trees, benches and bins near a blast break and fly outward (at most 28 new pieces per blast, so the iPad budget holds).
+- Base room names and a few garage headings are in Title Case instead of small capitals.
+
 ## 0.9.3 — 2026-12-12 · Smash Zones, Stick Reverse, Auto Secondary Weapons
 - Smash Zones in Scrap City, on for everyone (open the game with `?smash=0` to turn them off on a device):
   - Vacant lots, building sites, junkyards, yards, plazas, parks and car lots fill with fences, brick walls, crate stacks, barrels, tyres and market stalls that break into real pieces when you ram or shoot them, then settle as rubble. Smash 40 pieces for a cash drop.

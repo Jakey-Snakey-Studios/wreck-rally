@@ -34,12 +34,12 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [ ] Game Center: create the 3 leaderboards and 8 achievements in App Store Connect
 
 ## P2: Jacob Asked For
-- [ ] More smashable zones in the city (Jakey loves the destruction)
-- [ ] Main guns: longer range, more dynamic lighting, more damage to city traffic
+- [x] More smashable zones in the city (Jakey loves the destruction) — Smash Zones 0.9.3; explosions now smash them too (0.9.4)
+- [x] Main guns: longer range, more dynamic lighting, more damage to city traffic — 0.9.4 (Jacob to feel-check on the iPad mini)
 
 ## P3: Polish
 - [ ] Garage Race tab on iPad: the Scrap City card leaves empty space on the right; a bigger city map would fill it
-- [ ] Base room names and a few garage labels still use small tracked capitals; switch to Title Case
+- [x] Base room names and a few garage labels still use small tracked capitals; switch to Title Case — 0.9.4
 - [ ] Control hints that retire after a move is done twice (type rules section 5)
 - [ ] Trophies to Game Center achievements (only 8 of 30 are mapped today)
 
@@ -51,3 +51,9 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [ ] Jacob tunes Smash Zones on the iPad mini (break strength, how far pieces fly, car slowdown, what each block holds)
 - [ ] Lab is silent: map the recorded crash sounds from `sfx2.mp3` (brick, wood, glass, metal)
 
+
+## Proposals (Jacob To Decide)
+- **Destructible city buildings (storefronts and walls on the street edge).** Today bullets stop dead at every building; let shop fronts, glass and garden walls on the outer edge of city blocks break like Smash Zones (Rapier, frozen until hit). Biggest destruction win for Jakey: every street becomes a smash zone. Size: large (3–4 sessions); needs an iPad mini budget pass because the pieces line every street.
+- **Explosion flipbook from Blender.** Replace the 9-frame atlas fireball with a baked 6×6 Blender smoke-and-fire flipbook (the Major Invasion recipe), drawn top-down. Much richer explosions everywhere. Size: medium (1–2 sessions, needs Blender on Jacob's laptop).
+- **A recorded shot per gun.** The machine gun, minigun, heavy MG and shredder share one recorded gatling sample at different pitches; give each its own recorded shot plus tail from `Game Assets/Audio` (Warfare, Indoor Gun Acoustics) packed into `sfx2.mp3`. Size: small to medium; needs the library from Jacob's laptop.
+- Control hints that retire after a move is done twice (P3) is still open.
