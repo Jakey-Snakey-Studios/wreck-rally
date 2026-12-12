@@ -5,6 +5,12 @@ The feel to aim for: a progressive time waster like a good 2000s PC game. One mo
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.9.6 (Garage Fix, Dec 12, 2026)
+- [x] Garage: 2D car flashing behind the 3D car when flicking fast (Jacob, Dec 12)
+- [x] UI pass on the title and Garage with the audit-suite plugins (Jacob, Dec 12): staggered title entrance, button press and focus states, tabular numbers, text wrapping, Title Case Race View label
+- [x] Portrait: a narrow computer window no longer renders the game rotated 90°; phones held upright still rotate (intentional, they play landscape)
+- [ ] UI pass on Settings, pause and results screens (cut from this session to keep it quick)
+
 ## Done In 0.9.5 (The Blast, Dec 12, 2026)
 - [x] Blast move "epic": 0.7 s wind-up, 440 radius, pushes cars, traffic, wrecks, props, Smash pieces, debris and mines; hit-stop, shake, flash, recorded boom (Jacob, Dec 12)
 - [x] Explosion flipbook from Blender (was a proposal): reused the Major Invasion bake for the Blast and every explosion

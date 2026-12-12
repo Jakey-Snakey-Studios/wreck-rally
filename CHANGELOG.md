@@ -1,5 +1,11 @@
 # Wreck Rally Changelog
 
+## 0.9.6 — 2026-12-12 · Garage Showroom Fix, Menu Polish
+- Garage showroom: flicking quickly through cars no longer flashes the flat 2D car while the 3D one loads. The new car's 3D picture shows first, then its turntable fades in; if nothing for the new car has arrived yet, the last 3D car stays on the stand, dimmed, with "Loading". The next cars in the list are fetched ahead of time, and clicking fast cancels the loads you skipped.
+- Title screen: the buttons and tagline slide in one after another, the tagline wraps evenly, buttons press in with a quick, interruptible animation, and keyboard focus shows a yellow outline.
+- Garage: cash and stat numbers no longer shift as they change, descriptions wrap without single-word last lines, and the "Race View" label is Title Case and a little larger.
+- A tall, narrow computer window no longer turns the whole game sideways; only phones held upright still do.
+
 ## 0.9.5 — 2026-12-12 · The Blast, No More Springs, Neon Noir City
 - The Shockwave is now the **Blast**: the car digs in and winds up for about 0.7 s (sparks and light pulled into the car, a rising rumble, the screen starting to shake), then lets go of one huge blast with more than twice the old reach (440 vs 190). Everything in range is thrown outward: rivals, city traffic, cops, parked cars, wrecks, crates, barrels, Smash Zone pieces (up to 40 per blast), trees, benches, bins, loose debris and even dropped mines.
 - The release lands hard: a Blender-rendered fireball (the Major Invasion flipbook), a white shock front with a dust wall rolling out behind it, embers and sparks, a wide scorch mark, a big flash of light, 120 ms of hit-stop, heavy screen shake and a new recorded boom with a sub-bass layer. Up to three wrecks in the blast cook off into their own explosions.
