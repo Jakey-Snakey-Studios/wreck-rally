@@ -1,5 +1,14 @@
 # Wreck Rally Changelog
 
+## 0.9.5 — 2026-12-12 · The Blast, No More Springs, Neon Noir City
+- The Shockwave is now the **Blast**: the car digs in and winds up for about 0.7 s (sparks and light pulled into the car, a rising rumble, the screen starting to shake), then lets go of one huge blast with more than twice the old reach (440 vs 190). Everything in range is thrown outward: rivals, city traffic, cops, parked cars, wrecks, crates, barrels, Smash Zone pieces (up to 40 per blast), trees, benches, bins, loose debris and even dropped mines.
+- The release lands hard: a Blender-rendered fireball (the Major Invasion flipbook), a white shock front with a dust wall rolling out behind it, embers and sparks, a wide scorch mark, a big flash of light, 120 ms of hit-stop, heavy screen shake and a new recorded boom with a sub-bass layer. Up to three wrecks in the blast cook off into their own explosions.
+- Rivals still use the move, with a smaller blast (about 250) and a lighter kick so it isn't unfair.
+- Springs removed: the eight coil springs that used to punch out of the car are gone, and so are the coilover springs on the Suspension upgrade (the upgrade still lifts the car). The button now reads Blast.
+- Every explosion in the game now uses the Blender fireball flipbook under the old fireball, so booms roll into real smoke.
+- Scrap City art pass, "Neon Noir": building walls show rows of lit windows (warm, office blue and neon-tinted) instead of flat navy; each district's roofs carry their own night tint (navy, plum, teal, rust); rooftops get glowing skylights, red aircraft beacons on the tall towers, painted roof numbers and lit billboards; rain puddles on the street catch magenta, cyan and gold neon.
+- Cars get a second rim light: cool cyan on one edge and a warm magenta on the other, like neon bouncing off the paint.
+
 ## 0.9.4 — 2026-12-12 · Bigger Guns, Bigger Booms
 - Main guns reach 50% further in Scrap City (20% further in races), and Auto Fire locks on to any car you can see ahead. It never fires at cars off the screen, so on a short iPhone screen it only shoots what you can see.
 - City traffic goes down faster to your guns: everyday cars, buses and junkers take 80% more damage, cops 35% more. A small car is gone in about a second of machine gun.

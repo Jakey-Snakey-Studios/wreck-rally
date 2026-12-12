@@ -186,12 +186,12 @@
   S.stats.peak = M.max(S.stats.peak, active.length); S.stats.ms += performance.now() - t0; S.stats.steps++;
  };
  // explosions (Dec 12 sweep): frozen pieces in the blast break and fly outward, loose ones get thrown, trees, benches and bins come apart.
- // At most 28 new pieces per blast; the moving cap still settles the oldest, so the iPad budget holds.
+ // At most 28 new pieces per blast (40 for the player's Blast move); the moving cap still settles the oldest, so the iPad budget holds.
  let ball = null;
- S.blast = (gx, gy, r, src) => {
+ S.blast = (gx, gy, r, src, cap) => {
   if (!world || !RAPIER) return 0; const R = A.R(); if (!R || !R.me) return 0; if ((gx - R.me.x) ** 2 + (gy - R.me.y) ** 2 > 1400 * 1400) return 0;
   const x = gx / PPM, y = gy / PPM, rm = r / PPM; if (!ball) ball = new RAPIER.Ball(1); ball.radius = rm;
-  const hits = []; world.intersectionsWithShape({x, y}, 0, ball, col => { const p = BY.get(col.handle); if (p && p.st === 0) hits.push(p); return hits.length < 28 });
+  const hits = []; world.intersectionsWithShape({x, y}, 0, ball, col => { const p = BY.get(col.handle); if (p && p.st === 0) hits.push(p); return hits.length < (cap || 28) });
   for (const p of hits) { const px = p.z.x / PPM + p.x - x, py = p.z.y / PPM + p.y - y, d = M.hypot(px, py) || .1, f = M.max(.25, 1 - d / rm) * 34; release(p, px / d * f, py / d * f, src || null) }
   for (const q of active) { if (!q.b) continue; const t = q.b.translation(), dx = t.x - x, dy = t.y - y, d = M.hypot(dx, dy) || .1; if (d > rm) continue; const f = (1 - d / rm) * 26 * q.b.mass(); q.b.applyImpulse({x: dx / d * f, y: dy / d * f}, true); q.b.setAngvel((M.random() - .5) * 20, true); q.t = 0 }
   if (R.T.q) for (const t of R.T.q('t', gx - r, gy - r, gx + r, gy + r)) { if (t.down || (t.x - gx) ** 2 + (t.y - gy) ** 2 > r * r * .7) continue; const d = M.hypot(t.x - gx, t.y - gy) || 1; t.r0 = t.r0 || t.r; fellTree(t, (t.x - gx) / d * 14, (t.y - gy) / d * 14, src || null) }

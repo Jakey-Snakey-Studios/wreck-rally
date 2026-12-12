@@ -31,3 +31,7 @@ All CC0 (public domain), from OpenGameArt.org via the zuujis-cc0 mirror on GitHu
 - Boss Battle 8 (Metal) by nene
 - Boss Battle 9 (Metal) by nene
 - Untitled Metal Track by Kistol
+
+## Blast Move (0.9.5)
+- Boom and sub-bass layer: the studio's Major Invasion explosion set (BigSoundBank by Joseph Sardin, CC0, and Sonniss GDC bundle explosions, royalty-free). Mixed and pitched for Wreck Rally (`blast.mp3`).
+- Fireball flipbook (`fx/explflip.webp`, `fx/explflip_s.webp`): simulated and rendered in Blender (Mantaflow fire and smoke, Cycles) by Jakey Snakey Studios for Major Invasion.

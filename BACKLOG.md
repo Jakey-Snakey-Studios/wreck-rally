@@ -5,6 +5,15 @@ The feel to aim for: a progressive time waster like a good 2000s PC game. One mo
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.9.5 (The Blast, Dec 12, 2026)
+- [x] Blast move "epic": 0.7 s wind-up, 440 radius, pushes cars, traffic, wrecks, props, Smash pieces, debris and mines; hit-stop, shake, flash, recorded boom (Jacob, Dec 12)
+- [x] Explosion flipbook from Blender (was a proposal): reused the Major Invasion bake for the Blast and every explosion
+- [x] Springs removed: Shockwave coil springs and Suspension coilovers (Jacob, Dec 12)
+- [x] Art pass, Scrap City "Neon Noir": lit window walls, district roof tints, rooftop lights, billboards, neon puddles; dual-colour car rim light (Jacob, Dec 12)
+- [ ] Jacob feel-checks the Blast on the iPad mini (wind-up length, radius, how far cars fly, whether rivals' blasts feel fair)
+- [ ] Device Bench on the real iPad mini 6 and a computer without a graphics card: the cloud test machine was overloaded (load ~23 on 2 cores), so only relative numbers were possible (Blast costs about 1.4 ms once on release and under 1 ms a frame to draw in software mode)
+- [ ] Art pass for the race worlds (tracks are still the flat cartoon look; the city got the pass first)
+
 ## Done In 0.9.2 (iPad Polish, Dec 11, 2026)
 - [x] Graphics memory: old track canvas freed before the next race, paint-tint cache capped by size (48 MB on the iPad mini profile), turntable sheets decoded one car at a time
 - [x] iPad touch wheel: square kit tiles spaced so they no longer overlap, labels fitted to the tile
@@ -54,6 +63,6 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
 ## Proposals (Jacob To Decide)
 - **Destructible city buildings (storefronts and walls on the street edge).** Today bullets stop dead at every building; let shop fronts, glass and garden walls on the outer edge of city blocks break like Smash Zones (Rapier, frozen until hit). Biggest destruction win for Jakey: every street becomes a smash zone. Size: large (3–4 sessions); needs an iPad mini budget pass because the pieces line every street.
-- **Explosion flipbook from Blender.** Replace the 9-frame atlas fireball with a baked 6×6 Blender smoke-and-fire flipbook (the Major Invasion recipe), drawn top-down. Much richer explosions everywhere. Size: medium (1–2 sessions, needs Blender on Jacob's laptop).
+- ~~Explosion flipbook from Blender~~ — done in 0.9.5 with the Major Invasion bake; a Wreck Rally-specific straight-down bake is still an option.
 - **A recorded shot per gun.** The machine gun, minigun, heavy MG and shredder share one recorded gatling sample at different pitches; give each its own recorded shot plus tail from `Game Assets/Audio` (Warfare, Indoor Gun Acoustics) packed into `sfx2.mp3`. Size: small to medium; needs the library from Jacob's laptop.
 - Control hints that retire after a move is done twice (P3) is still open.
