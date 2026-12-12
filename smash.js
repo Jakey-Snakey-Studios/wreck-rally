@@ -32,6 +32,7 @@
   plank: {col: ['#7a5a3a', '#86643f'], m: .6, slow: .008, line: '#4a3220', snd: 'wood'},
   leg: {col: ['#2a2d33'], m: .5, slow: .006, line: '#111', snd: 'crash'},
   log: {col: ['#5a3f28', '#4a3524'], m: 6, slow: .05, line: '#2a1c10', snd: 'wood'},
+  bush: {col: ['#3f7a35', '#4a8a3e', '#356a2e', '#5a9a48'], m: .4, slow: .004, line: '#0000', snd: 'none', round: 1, soft: 1, shard: 1},
   leaf: {col: ['#1f5a2a', '#2f7a3a', '#2a6a30'], m: .25, slow: 0, line: '#0000', snd: 'none', round: 1, soft: 1},
   binb: {col: ['#2f6b3a'], m: .6, slow: .006, line: '#1a3a20', snd: 'crash', round: 1},
   trash: {col: ['#d9d2c2', '#8a8a8a', '#c43a2a', '#e0c040'], m: .05, slow: 0, line: '#0000', snd: 'none'},
@@ -68,6 +69,7 @@
    const gx = (x1 - x0) * rn(.3, .6) + x0, gy = (y1 - y0) * rn(.3, .6) + y0;
    fence(x0, y0, gx - 2.5, y0); fence(gx + 2.5, y0, x1, y0); fence(x0, y1, x1, y1); fence(x0, y0, x0, gy - 2.5); fence(x0, gy + 2.5, x0, y1); fence(x1, y0, x1, y1);
    if (k === 'yard' && W > 16 && H > 14) shed(x1 - 9, y1 - 8, 6, 5);
+   if (k === 'park') { const ponds = b.ponds || [], n = M.min(40, M.floor(W * H / 45)); for (let i = 0; i < n; i++) { const x = rn(3, W - 3), y = rn(3, H - 3), gx = b.x + x * PPM, gy = b.y + y * PPM; if (ponds.some(q => ((gx - q[0]) / (q[2] + 20)) ** 2 + ((gy - q[1]) / (q[3] + 20)) ** 2 < 1)) continue; const d = rn(.9, 2.2); piece('bush', x, y, d, d) } }
    for (const [x, y] of spots(k === 'park' ? 2 : 1)) stall(x + 2, y + 2);
   } else if (k === 'plaza' || k === 'court') {   // market day: stalls in rows, planters and crates
    if (k === 'plaza') for (let q = 0; q < 6; q++) { const a = q / 6 * TAU + .3, cx0 = W / 2 + M.cos(a) * 7, cy0 = H / 2 + M.sin(a) * 7; bench(cx0, cy0, a + M.PI / 2) }
