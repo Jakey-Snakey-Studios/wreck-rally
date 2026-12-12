@@ -29,6 +29,12 @@
   fruit: {col: ['#f2a03a', '#e0452e', '#9bd04a', '#f2d24a'], m: .15, slow: 0, line: '#0000', snd: 'wood', round: 1},
   tire: {col: ['#1e1f22'], m: 1, slow: .012, line: '#444', snd: 'crash', round: 1, ring: 1},
   glass: {col: ['#8fd3f0d0', '#a8e2f8d0'], m: .3, slow: .003, line: '#e9fbff', snd: 'crash', shard: 1},
+  plank: {col: ['#7a5a3a', '#86643f'], m: .6, slow: .008, line: '#4a3220', snd: 'wood'},
+  leg: {col: ['#2a2d33'], m: .5, slow: .006, line: '#111', snd: 'crash'},
+  log: {col: ['#5a3f28', '#4a3524'], m: 6, slow: .05, line: '#2a1c10', snd: 'wood'},
+  leaf: {col: ['#1f5a2a', '#2f7a3a', '#2a6a30'], m: .25, slow: 0, line: '#0000', snd: 'none', round: 1, soft: 1},
+  binb: {col: ['#2f6b3a'], m: .6, slow: .006, line: '#1a3a20', snd: 'crash', round: 1},
+  trash: {col: ['#d9d2c2', '#8a8a8a', '#c43a2a', '#e0c040'], m: .05, slow: 0, line: '#0000', snd: 'none'},
  };
  const OPEN = {vacant: 1, site: 1, junk: 1, yard: 1, lot: 1, plaza: 1, park: 1, gas: 1, court: 1};
  let A = null, world = null, EQ = null, fixedB = null, zones = new Map(), active = [], proxies = new Map(), PEND = [], BY = new Map(), scanT = 0, smashedMe = 0;
@@ -53,6 +59,7 @@
   const barrels = (x, y, n) => { for (let i = 0; i < n; i++) piece('barrel', x + (i % 4) * 1.25, y + M.floor(i / 4) * 1.25, 1.1, 1.1) };
   const tires = (x, y) => { for (let i = 0; i < 6; i++) piece('tire', x + (i % 3) * 1.1, y + M.floor(i / 3) * 1.1, 1, 1) };
   const stall = (x, y) => { run('awning', x - 2, y - 1.4, x + 2, y - 1.4, .7, .5, .05); run('awning', x - 2, y - .8, x + 2, y - .8, .7, .5, .05); run('crate', x - 1.8, y, x + 1.8, y, .8, .7, .1); for (let i = 0; i < 7; i++) piece('fruit', x + rn(-1.6, 1.6), y + rn(-.25, .25), .3, .3) };
+  const bench = (x, y, a) => { const ca = M.cos(a), sa = M.sin(a); for (const o of [-.22, .22]) piece('plank', x - sa * o, y + ca * o, 3.1, .3, a); for (const o of [-1.2, 1.2]) piece('leg', x + ca * o, y + sa * o, .25, .7, a) };
   const shed = (x, y, w, h) => { wall(x, y, x + w, y); wall(x + w, y, x + w, y + h); wall(x, y + h, x + w * .35, y + h); wall(x + w * .65, y + h, x + w, y + h); wall(x, y, x, y + h); stack(x + 1, y + 1, 2, 2) };
   const k = b.kind, inset = 2.2, x0 = inset, y0 = inset, x1 = W - inset, y1 = H - inset;
   const spots = n => { const o = []; for (let i = 0; i < n * 6 && o.length < n; i++) { const x = rn(x0 + 4, x1 - 8), y = rn(y0 + 4, y1 - 8); if (o.every(q => M.hypot(q[0] - x, q[1] - y) > 9)) o.push([x, y]) } return o };
@@ -62,6 +69,7 @@
    if (k === 'yard' && W > 16 && H > 14) shed(x1 - 9, y1 - 8, 6, 5);
    for (const [x, y] of spots(k === 'park' ? 2 : 1)) stall(x + 2, y + 2);
   } else if (k === 'plaza' || k === 'court') {   // market day: stalls in rows, planters and crates
+   if (k === 'plaza') for (let q = 0; q < 6; q++) { const a = q / 6 * TAU + .3, cx0 = W / 2 + M.cos(a) * 7, cy0 = H / 2 + M.sin(a) * 7; bench(cx0, cy0, a + M.PI / 2) }
    for (const [x, y] of spots(M.min(6, M.floor(W * H / 160)))) stall(x + 2, y + 2);
    for (const [x, y] of spots(2)) stack(x, y, 2, 2);
   } else if (k === 'gas' || k === 'lot') {   // barrels, tyre stacks and a fenced side
@@ -81,11 +89,33 @@
   for (const p of P) { const K = KIND[p.k]; const d = (K.round ? RAPIER.ColliderDesc.ball(p.w / 2) : RAPIER.ColliderDesc.cuboid(p.w / 2, p.h / 2)).setTranslation(b.x / PPM + p.x, b.y / PPM + p.y).setRotation(p.a).setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS); p.c = world.createCollider(d, fixedB); p.z = z; BY.set(p.c.handle, p) }
   bake(z); S.stats.pieces += P.length; return z;
  }
+ // a rubble patch (no intact pieces) for things that were not in a zone: fallen trees, smashed benches and bins
+ function patchAt(gx, gy) { const S0 = 240, kx = M.floor(gx / S0), ky = M.floor(gy / S0), key = 'p' + kx + ',' + ky; let z = zones.get(key);
+  if (!z) { z = {b: {x: kx * S0, y: ky * S0, w: S0, h: S0}, x: kx * S0, y: ky * S0, W: S0 / PPM, H: S0 / PPM, P: [], patch: 1}; z.cv = canvas(1, 1); z.g = z.cv.getContext('2d'); z.rub = canvas(z.W * ZPX, z.H * ZPX); z.gr = z.rub.getContext('2d'); z.gr.scale(ZPX, ZPX); zones.set(key, z) }
+  return z }
+ // throw a set of loose pieces (metres, world) as if just broken
+ function burst(list, vx, vy, by, snd, gx, gy) { for (const [k, x, y, w, h, a, col] of list) { const K = KIND[k], b = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y).setRotation(a).setLinearDamping(K.soft ? 3.2 : 2.2).setAngularDamping(2.5).setLinvel(vx * (.6 + M.random() * .5) + (M.random() - .5) * 5, vy * (.6 + M.random() * .5) + (M.random() - .5) * 5).setAngvel((M.random() - .5) * 10));
+   world.createCollider((K.round ? RAPIER.ColliderDesc.ball(w / 2) : RAPIER.ColliderDesc.cuboid(w / 2, h / 2)).setDensity(K.m / (w * h)).setFriction(.6).setRestitution(.1), b); active.push({k, col: col || K.col[M.floor(M.random() * K.col.length)], w, h, b, z: null, t: 0}) }
+  const v = A.vol(gx, gy); try { if (snd === 'wood' && v > .1) A.sfx.wood(); else if (snd === 'crash' && v > .1) A.sfx.crash(.35 * v); else if (snd === 'wall' && v > .1) A.sfx.wall(.6) } catch (e) {}
+  if (by && by.player) { const cam = A.cam(); cam.sh = M.max(cam.sh, snd === 'wall' ? 4 : 2) } while (active.length > CAP) settle(active[0]) }
+ // the game's own prop grid (200 px cells), so we only look at props close by
+ function near(R, x, y) { const G = R.pgr; if (!G) return R.props; const ks = new Set(), o = []; for (const dx of [-40, 40]) for (const dy of [-40, 40]) ks.add((M.floor((x + dx) / 200) + 2000) * 8192 + M.floor((y + dy) / 200) + 2000); for (const k of ks) { const a = G.get(k); if (a) for (const p of a) o.push(p) } return o }
+ // trees: a car at speed (or enough gunfire) brings one down; the tree is hidden and its trunk and leaves fly
+ function fellTree(t, vx, vy, by) { if (t.down) return; t.down = 1; t.k = undefined; t.r = 0; t.ht = 0; S.stats.smashed++;
+  const x = t.x / PPM, y = t.y / PPM, a = M.atan2(vy, vx) || 0, L = M.max(2.4, (t.r0 || 14) / PPM * 2.2), list = [['log', x + M.cos(a) * L / 2, y + M.sin(a) * L / 2, L, .55, a]];
+  const n = (t.r0 || 14) > 18 ? 7 : 5, cr = (t.r0 || 14) / PPM; for (let i = 0; i < n; i++) list.push(['leaf', x + M.cos(a) * L + (M.random() - .5) * cr * 1.6, y + M.sin(a) * L + (M.random() - .5) * cr * 1.6, cr * (.6 + M.random() * .5), 0, 0]);
+  burst(list, vx * .7, vy * .7, by, 'wood', t.x, t.y); try { A.debris(t.x, t.y, 8, '#2f7a3a', vx * PPM * .3, vy * PPM * .3) } catch (e) {} }
+ // street benches and bins (the game's own props) come apart too
+ function breakProp(p, vx, vy, by) { if (p.dead) return; p.dead = 1; S.stats.smashed++; const x = p.x / PPM, y = p.y / PPM, a = p.a || 0, ca = M.cos(a), sa = M.sin(a); let list;
+  if (p.ty === 'bench') list = [['plank', x - sa * .22, y + ca * .22, 3.1, .3, a], ['plank', x + sa * .22, y - ca * .22, 3.1, .3, a], ['leg', x + ca * 1.2, y + sa * 1.2, .25, .7, a], ['leg', x - ca * 1.2, y - sa * 1.2, .25, .7, a]];
+  else { list = [['binb', x, y, 1.6, 0, a]]; for (let i = 0; i < 6; i++) list.push(['trash', x + (M.random() - .5), y + (M.random() - .5), .35, .25, M.random() * 3]) }
+  burst(list, vx, vy, by, p.ty === 'bench' ? 'wood' : 'crash', p.x, p.y) }
  function dropZone(z) { for (const p of z.P) if (p.st === 0 && p.c) { BY.delete(p.c.handle); try { world.removeCollider(p.c, false) } catch (e) {} } for (const q of active.slice()) if (q.z === z) settle(q, true); if (z.cv) z.cv.width = 0; if (z.rub) z.rub.width = 0; S.stats.pieces -= z.P.length }
 
  // ---------------------------------------------------------------- baked pictures per zone
  function canvas(w, h) { const c = document.createElement('canvas'); c.width = M.max(1, M.ceil(w)); c.height = M.max(1, M.ceil(h)); return c }
  function drawPiece(g, p, x, y, a, w = p.w) { const K = KIND[p.k]; g.save(); g.translate(x, y); g.rotate(a);
+  if (K.soft) { g.globalAlpha *= .9; g.fillStyle = p.col; g.beginPath(); g.arc(0, 0, w / 2, 0, TAU); g.fill(); g.fillStyle = '#ffffff14'; g.beginPath(); g.arc(-w * .12, -w * .12, w * .32, 0, TAU); g.fill(); g.restore(); return }
   if (K.round) { g.fillStyle = '#0006'; g.beginPath(); g.arc(.12, .16, w / 2, 0, TAU); g.fill(); g.fillStyle = p.col; g.beginPath(); g.arc(0, 0, w / 2, 0, TAU); g.fill(); if (K.line !== '#0000') { g.strokeStyle = K.line; g.lineWidth = .08; g.stroke(); g.beginPath(); g.arc(0, 0, w / (K.ring ? 4.5 : 3.2), 0, TAU); if (K.ring) { g.fillStyle = '#0a0a0a'; g.fill() } else g.stroke() } }
   else { g.fillStyle = '#0006'; g.fillRect(-w / 2 + .12, -p.h / 2 + .16, w, p.h); g.fillStyle = p.col; g.fillRect(-w / 2, -p.h / 2, w, p.h); g.strokeStyle = K.line; g.lineWidth = .07; g.strokeRect(-w / 2, -p.h / 2, w, p.h);
    if (K.x) { g.beginPath(); g.moveTo(-w / 2, -p.h / 2); g.lineTo(w / 2, p.h / 2); g.moveTo(w / 2, -p.h / 2); g.lineTo(-w / 2, p.h / 2); g.stroke() }
@@ -112,7 +142,7 @@
   if (by && by.player && R) { smashedMe++; if (smashedMe % 40 === 0) { try { A.pop(gx, gy - 30, 'SMASH x' + smashedMe, '#ffb22e', 1); R.pk.push({x: gx, y: gy, ty: 'cash', rt: 0, once: 1, v: 50 * ((R.o.tier || 0) + 1)}) } catch (e) {} } if (K.m > 1.5) { const cam = A.cam(); cam.sh = M.max(cam.sh, 3) } }
   while (active.length > CAP) settle(active[0]);
  }
- function settle(q, gone) { const i = active.indexOf(q); if (i >= 0) active.splice(i, 1); if (!q.b) return; if (!gone) { const t = q.b.translation(), z = q.z, g = z.gr; g.globalAlpha = .9; drawPiece(g, q, t.x - z.x / PPM, t.y - z.y / PPM, q.b.rotation(), q.w); g.globalAlpha = 1 } try { world.removeRigidBody(q.b) } catch (e) {} q.b = null }
+ function settle(q, gone) { const i = active.indexOf(q); if (i >= 0) active.splice(i, 1); if (!q.b) return; if (!gone && !q.z) { const t = q.b.translation(); q.z = patchAt(t.x * PPM, t.y * PPM) } if (!gone && q.z) { const t = q.b.translation(), z = q.z, g = z.gr; g.globalAlpha = .9; drawPiece(g, q, t.x - z.x / PPM, t.y - z.y / PPM, q.b.rotation(), q.w); g.globalAlpha = 1 } try { world.removeRigidBody(q.b) } catch (e) {} q.b = null }
 
  // ---------------------------------------------------------------- each game step
  const box = new Map();
@@ -122,6 +152,7 @@
   if ((scanT -= dt) <= 0) { scanT = .5;
    for (const b of R.T.blocks) { if (!OPEN[b.kind] || b.w < 120 || b.h < 120) continue; const dx = M.max(0, M.abs(me.x - (b.x + b.w / 2)) - b.w / 2), dy = M.max(0, M.abs(me.y - (b.y + b.h / 2)) - b.h / 2), d = M.hypot(dx, dy), key = b.id ?? (b.x + ',' + b.y);
     if (d < NEAR && !zones.has(key)) { const z = buildZone(b); zones.set(key, z) } else if (d > FAR && zones.has(key)) { const z = zones.get(key); if (z) dropZone(z); zones.delete(key) } }
+   for (const [key, z] of zones) if (z && z.patch && M.hypot(z.x + 120 - me.x, z.y + 120 - me.y) > FAR + 400) { z.rub.width = 0; zones.delete(key) }
    S.stats.zones = zones.size }
   // kinematic stand-ins for nearby cars
   const seen = new Set();
@@ -132,10 +163,14 @@
    const sp = M.hypot(c.vx, c.vy) / PPM; if (sp < 1.5) continue;
    let sh = box.get(c); if (!sh) box.set(c, sh = new RAPIER.Cuboid(1, 1)); sh.halfExtents = {x: c.l / 2 / PPM + .25 + sp * .02, y: (c.w || 22) / 2 / PPM + .15};
    const hits = []; world.intersectionsWithShape({x: c.x / PPM + M.cos(c.a) * sp * .02, y: c.y / PPM + M.sin(c.a) * sp * .02}, c.a, sh, col => { const p = BY.get(col.handle); if (p) hits.push(p); return true });
-   for (const p of hits) { release(p, c.vx / PPM * .9, c.vy / PPM * .9, c); const f = 1 - KIND[p.k].slow * (c.player ? 1 : .6); c.vx *= f; c.vy *= f } }
+   for (const p of hits) { release(p, c.vx / PPM * .9, c.vy / PPM * .9, c); const f = 1 - KIND[p.k].slow * (c.player ? 1 : .6); c.vx *= f; c.vy *= f }
+   if (sp > 4 && R.T.q) { const rr = c.l / 2 + 6; for (const t of R.T.q('t', c.x - rr, c.y - rr, c.x + rr, c.y + rr)) { if (t.down) continue; if ((t.x - c.x) ** 2 + (t.y - c.y) ** 2 < (c.l * .45 + 5) ** 2) { t.r0 = t.r0 || t.r; fellTree(t, c.vx / PPM, c.vy / PPM, c); c.vx *= .93; c.vy *= .93 } } }
+   if (sp > 3) for (const p of near(R, c.x, c.y)) { if (p.dead || (p.ty !== 'bench' && p.ty !== 'bin')) continue; if ((p.x - c.x) ** 2 + (p.y - c.y) ** 2 < (c.l * .5 + p.r) ** 2) { breakProp(p, c.vx / PPM, c.vy / PPM, c); c.vx *= .985; c.vy *= .985 } } }
   for (const [c, b] of proxies) if (!seen.has(c)) { try { world.removeRigidBody(b) } catch (e) {} proxies.delete(c); box.delete(c) }
   // bullets break what they hit
-  for (const bl of R.bul) { if (bl.l <= 0) continue; let hit = null; world.intersectionsWithPoint({x: bl.x / PPM, y: bl.y / PPM}, cc => { const p = BY.get(cc.handle); if (p) { hit = p; return false } return true }); if (hit) { release(hit, bl.vx / PPM * .25, bl.vy / PPM * .25, bl.own || null); bl.l = 0 } }
+  for (const bl of R.bul) { if (bl.l <= 0) continue; let hit = null; world.intersectionsWithPoint({x: bl.x / PPM, y: bl.y / PPM}, cc => { const p = BY.get(cc.handle); if (p) { hit = p; return false } return true }); if (hit) { release(hit, bl.vx / PPM * .25, bl.vy / PPM * .25, bl.own || null); bl.l = 0; continue }
+   if (R.T.q) for (const t of R.T.q('t', bl.x - 8, bl.y - 8, bl.x + 8, bl.y + 8)) { if (t.down || (t.x - bl.x) ** 2 + (t.y - bl.y) ** 2 > 64) continue; t.hp = (t.hp ?? 6) - 1; bl.l = 0; try { A.debris(t.x, t.y, 2, '#4a3524') } catch (e) {} if (t.hp <= 0) { t.r0 = t.r0 || t.r; fellTree(t, bl.vx / PPM * .08, bl.vy / PPM * .08, bl.own) } break }
+   if (bl.l > 0) for (const p of near(R, bl.x, bl.y)) { if (p.dead || (p.ty !== 'bench' && p.ty !== 'bin') || (p.x - bl.x) ** 2 + (p.y - bl.y) ** 2 > p.r * p.r) continue; breakProp(p, bl.vx / PPM * .1, bl.vy / PPM * .1, bl.own); bl.l = 0; break } }
   world.timestep = M.min(1 / 30, M.max(1 / 240, dt)); world.step(EQ);
   // a loose piece flying into a frozen one breaks it too
   EQ.drainCollisionEvents((h1, h2, st) => { if (!st) return; let p = BY.get(h1), o = h2; if (!p) { p = BY.get(h2); o = h1 } if (!p) return; const oc = world.getCollider(o), ob = oc && oc.parent(); if (!ob || !ob.isDynamic()) return; const v = ob.linvel(); if (M.hypot(v.x, v.y) * M.min(1, ob.mass() / 1.5 + .2) > 4) PEND.push([p, v.x * .7, v.y * .7]) });
@@ -146,9 +181,10 @@
  // ---------------------------------------------------------------- drawing (game pixels, under the cars)
  S.draw = (cx, cam, vw, vh) => {
   if (!world) return; cx.save(); cx.imageSmoothingEnabled = true;
-  for (const z of zones.values()) { if (!z) continue; const w = z.W * PPM, h = z.H * PPM; if (z.x > cam.x + vw || z.x + w < cam.x - vw || z.y > cam.y + vh || z.y + h < cam.y - vh) continue; cx.drawImage(z.rub, z.x, z.y, w, h); cx.drawImage(z.cv, z.x, z.y, w, h) }
+  for (const z of zones.values()) { if (!z) continue; const w = z.W * PPM, h = z.H * PPM; if (z.x > cam.x + vw || z.x + w < cam.x - vw || z.y > cam.y + vh || z.y + h < cam.y - vh) continue; cx.drawImage(z.rub, z.x, z.y, w, h); if (!z.patch) cx.drawImage(z.cv, z.x, z.y, w, h) }
   cx.scale(PPM, PPM); for (const q of active) { const t = q.b.translation(); if (M.abs(t.x * PPM - cam.x) < vw && M.abs(t.y * PPM - cam.y) < vh) drawPiece(cx, q, t.x, t.y, q.b.rotation(), q.w) }
   cx.restore();
  };
+ S._z = () => zones; S._fell = (t, vx, vy) => fellTree(t, vx, vy, null);
  S.info = () => ({zones: zones.size, moving: active.length, cap: CAP, smashed: S.stats.smashed, peak: S.stats.peak, pieces: S.stats.pieces, ms: +(S.stats.ms / M.max(1, S.stats.steps)).toFixed(2)});
 })();
