@@ -1,9 +1,13 @@
 # Wreck Rally Changelog
 
-## Test Build (Dec 12, 2026) · Smash Zones In Scrap City (Off By Default)
-- Open the game with `?smash=1` to try it; everyone else plays the game exactly as before. Vacant lots, building sites, junkyards, yards, plazas, parks and car lots fill with fences, brick walls, crate stacks, barrels, tyres and market stalls that break into real pieces when you ram or shoot them, then settle as rubble. Smash 40 pieces for a cash drop.
-- No more painted-on scenery or solid fountains: the roundabout islands and plaza fountains are gone, so you can drive straight through; the bush blobs painted on parks and lawns are replaced by real bushes that burst into leaves.
-- Trees and benches break too: ram a tree (or shoot it a few times) and it comes down, trunk and leaves flying; street benches, the benches round the plaza fountains and bins come apart into planks, legs and litter.
+## 0.9.3 — 2026-12-12 · Smash Zones, Stick Reverse, Auto Secondary Weapons
+- Smash Zones in Scrap City, on for everyone (open the game with `?smash=0` to turn them off on a device):
+  - Vacant lots, building sites, junkyards, yards, plazas, parks and car lots fill with fences, brick walls, crate stacks, barrels, tyres and market stalls that break into real pieces when you ram or shoot them, then settle as rubble. Smash 40 pieces for a cash drop.
+  - No more painted-on scenery or solid fountains: the roundabout islands and plaza fountains are gone, so you can drive straight through; the bush blobs painted on parks and lawns are replaced by real bushes that burst into leaves.
+  - Trees and benches break too: ram a tree (or shoot it a few times) and it comes down, trunk and leaves flying; street benches, the benches round the plaza fountains and bins come apart into planks, legs and litter.
+- Stick controls: pull the stick behind the car to reverse (steering backwards), push forward to drive again. Before, pulling back spun the car round, so there was no way to back up with the stick.
+- Secondary weapons fire on their own with Auto Fire on, like the main gun: rockets at a target in your sights (one every 1.6 s at most), mines when a rival is right behind you, and your special at a target in range. The Shockwave stays on its button.
+- Your rockets, mines and special do 60% of their old damage, so auto fire isn't overpowered.
 
 ## 0.9.2 — 2026-12-11 · iPad Polish
 - Steadier on iPads: the old track's picture is let go before the next race loads, the car paint cache has a size limit, and the garage keeps only one spinning car in memory at a time.

@@ -1729,7 +1729,7 @@ const STORY=[
  ['The End Of The Road','Beat the boss of The Void. There is nothing after this. Except more racing. There is always more racing.',()=>!!S.wd.beat[5],()=>S.wd.beat[5]?'1/1':'0/1',100000]];
 const golds=()=>Object.values(S.med||{}).filter(v=>v>=3).length;
 // ---------- 1.0: driver name, records, trophies, credits, version ----------
-const VERSION='0.9.2';
+const VERSION='0.9.3';
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PN=()=>((S&&S.name)||'').trim()||'Driver';
 let lsub='stand';
@@ -2230,7 +2230,7 @@ function boom(x,y,pw,src,brl){const v=vol(x,y);R.fx.push(mkFx(x,y,pw));
  R.rings.push({x,y,t:.3,m:.3,R:105*pw});scorch(x,y,48*pw);
  if(v>0){cam.sh=M.max(cam.sh,12*pw*v);sfx.boom(v*pw);if(pw>=.7&&v>.75&&R.t-(R.slowT||-9)>2){R.slowT=R.t;R.slow=.15;R.stop=.03;R.flash=.06}}
  const rad=125*pw;
- for(const c of R.cars){const dx=c.x-x,dy=c.y-y,d=M.hypot(dx,dy)||1;if(d<rad){const f=1-d/rad;c.vx+=dx/d*330*f*pw/c.m;c.vy+=dy/d*330*f*pw/c.m;c.av+=rnd(-5,5)*f;if(c.alive){if(c.rig)rigHit(c,x,y,30*pw*f,src);else{HT='boom';hurt(c,30*pw*f*(brl?1.35:1)*(c.trait==='blast'?.5:1)*(c===src?(c.player?0:.2):c.player?.6:1),src,zoneOf(c,x,y));HT='';if(c.alive&&!c.player&&!c.boss&&!c.rig&&c.ign==null&&f>.6&&(c.civ||c.cop||c.parked||c.gang||c.hp<c.maxHp*.5)){c.ign=rnd(.5,1.3);c.ignSrc=src}}}else if(!c.blown2&&!c.boss&&!c.rig&&f>.2&&c.cfuse==null){c.cfuse=rnd(.25,.6);c.cSrc=src}}}
+ for(const c of R.cars){const dx=c.x-x,dy=c.y-y,d=M.hypot(dx,dy)||1;if(d<rad){const f=1-d/rad;c.vx+=dx/d*330*f*pw/c.m;c.vy+=dy/d*330*f*pw/c.m;c.av+=rnd(-5,5)*f;if(c.alive){if(c.rig)rigHit(c,x,y,30*pw*f,src);else{HT='boom';hurt(c,30*pw*f*(R.secK||1)*(brl?1.35:1)*(c.trait==='blast'?.5:1)*(c===src?(c.player?0:.2):c.player?.6:1),src,zoneOf(c,x,y));HT='';if(c.alive&&!c.player&&!c.boss&&!c.rig&&c.ign==null&&f>.6&&(c.civ||c.cop||c.parked||c.gang||c.hp<c.maxHp*.5)){c.ign=rnd(.5,1.3);c.ignSrc=src}}}else if(!c.blown2&&!c.boss&&!c.rig&&f>.2&&c.cfuse==null){c.cfuse=rnd(.25,.6);c.cSrc=src}}}
  for(const p of R.props){if(p.dead)continue;const dx=p.x-x,dy=p.y-y,d=M.hypot(dx,dy)||1;if(d<rad){const f=1-d/rad;p.vx+=dx/d*500*f;p.vy+=dy/d*500*f;p.av+=rnd(-10,10);if(p.ty==='barrel'||p.ty==='pump'){if(p.fuse<0){p.fuse=.22+.5*(d/rad)+rnd(0,.18);p.src=src}}else if(p.ty==='crate')breakCrate(p)}}}
 function chainTick(c,k){if(R.o.demo||!k||!k.player)return;if(R.t-(R.chR||-9)>2.2)R.chRN=0;R.chR=R.t;R.chRN=(R.chRN||0)+1;if(R.chRN>=2){const n=R.chRN,v=M.round(100*M.min(5,n)*(R.o.tier+1)*dimin('chain')/10)*10;R.cash+=v;cg('Chain Reactions',v);pop(c.x,c.y-64,'CHAIN REACTION ×'+n,'#ff8a2a');pop(c.x,c.y-40,'+'+fmt(v),'#8fdc6a',1);if(n===3)announce('Chain reaction');else if(n===6)announce('Inferno')}}
 function chainUpdate(dt){let n=0;for(const c of R.cars){
@@ -2339,7 +2339,7 @@ function drawSprings(){if(!R||!R.spr||!R.spr.length)return;const dt=1/60;
   cx.fillStyle='#14100c';cx.fillRect(L-2,-11,8,22);cx.fillStyle='#ffd23f';cx.fillRect(L-1,-10,6,20);cx.fillStyle='rgba(255,255,255,.45)';cx.fillRect(L-1,-10,6,3);cx.restore()}
  R.spr=R.spr.filter(p=>p.t<p.T)}
 function special(c,dt){if(!c.spT||c.spN<=0)return;if(c.player&&c.spMax){if(c.flT>0){c.flT-=dt;return special0(c,dt)}if(c.spCD>0)return;c.spCD=c.spMax;if(c.spT==='flame'){c.flT=2.4;return}c.mt3=0;return special0(c,dt)}return special0(c,dt)}
-function special0(c,dt){const t=c.spT,ca=M.cos(c.a),sa=M.sin(c.a),fx=c.x+ca*c.l*.55,fy=c.y+sa*c.l*.55,k=c.player?1:.6;if(c.player&&t!=='oil')R.fired=1;
+function special0(c,dt){const t=c.spT,ca=M.cos(c.a),sa=M.sin(c.a),fx=c.x+ca*c.l*.55,fy=c.y+sa*c.l*.55,k=c.player?.6:.6;if(c.player&&t!=='oil')R.fired=1;
  if(t==='flame'){c.spN-=dt;for(let i=0;i<(c.player&&c.spMax?4:2);i++){const a=c.a+rnd(-.36,.36),v=rnd(300,480)*(c.player&&c.spMax?1.4:1);part(2,fx,fy,M.cos(a)*v+c.vx,M.sin(a)*v+c.vy,rnd(.2,.34),rnd(8,14),pick(['#ffb020','#ff6a1a','#ffe070','#fff3c0']))}
   for(const o of R.cars){if(o===c||!o.alive)continue;const dx=o.x-fx,dy=o.y-fy,d=M.hypot(dx,dy);const fr=c.player&&c.spMax?240:160,fd=c.player&&c.spMax?95:38;if(d<fr+o.l*.4&&M.abs(angN(M.atan2(dy,dx)-c.a))<(c.player&&c.spMax?.5:.38)){if(o.rig)rigHit(o,fx+ca*70,fy+sa*70,fd*dt*k,c);else{hurt(o,fd*dt*k*(o.player?.5:1),c,-1);if(c.player&&c.spMax){o.burn=M.max(o.burn||0,1.5);o.vx+=ca*140*dt;o.vy+=sa*140*dt}}}}
   for(const p of R.props){if(p.dead)continue;const dx=p.x-fx,dy=p.y-fy;if(dx*dx+dy*dy<150*150&&M.abs(angN(M.atan2(dy,dx)-c.a))<.38){if(p.ty==='barrel'||p.ty==='pump'){if(p.fuse<0){p.fuse=.3;p.src=c}}else if(p.ty==='crate'&&M.random()<dt*3)breakCrate(p)}}
@@ -2431,9 +2431,9 @@ function carProps(c){const ca=M.cos(c.a),sa=M.sin(c.a);
 const inp={hb:0,l:0,r:0,gas:0,brake:0,fire:0,turbo:0,mine:0,rocket:0,sp:0,sa:0,sm:0,aoe:0,swarm:0},kb={};
 function human(c,dt){if(window.__auto)return ai(c,dt);if(R.jack){c.thr=-1;c.tb=0;c.steer*=.8;return}if(R.over||c.fin){c.thr=0;c.tb=0;c.steer*=.9;return}
  let st=(inp.r||kb.ArrowRight||kb.d?1:0)-(inp.l||kb.ArrowLeft||kb.a?1:0);if(PAD.on&&PAD.st)st=PAD.st;const stick=S.set.ctl==='stick'&&inp.sm>.18;
- if(stick)st=clamp(angN(inp.sa-c.a)*2.4,-1,1);
+ let stRev=0;if(stick){const da=angN(inp.sa-c.a),vf0=c.vx*M.cos(c.a)+c.vy*M.sin(c.a);if(M.abs(da)>(c.stRv?1.7:2.1)&&vf0<140){c.stRv=1;stRev=1;st=clamp(-angN(inp.sa-c.a-M.PI)*2.4,-1,1)}else{c.stRv=0;st=clamp(da*2.4,-1,1)}}else c.stRv=0;   /* Dec 12: pulling the stick behind the car reverses (it used to spin the car round) */
  c.steer+=(st-c.steer)*M.min(1,dt*(st===0||st*c.steer<0?22:12));
- let th=inp.gas||kb.ArrowUp||kb.w?1:stick?.55+.45*clamp((inp.sm-.18)/.5,0,1):PAD.on&&PAD.gas>.06?M.max(.35,PAD.gas):0;
+ let th=inp.gas||kb.ArrowUp||kb.w?1:stick?(stRev?-1:.55+.45*clamp((inp.sm-.18)/.5,0,1)):PAD.on&&PAD.gas>.06?M.max(.35,PAD.gas):0;
  if(0){const T=R.T,sp=M.hypot(c.vx,c.vy);let want=c.spd*(T.city?.72:1);
   if(!T.arena){const look=4+(sp/60|0),q=T.pts[(c.seg+look*2)%T.N],h=T.pts[c.seg];want*=1-clamp(M.abs(angN(M.atan2(q.ty,q.tx)-M.atan2(h.ty,h.tx)))-.3,0,1)*.4}
   else if(T.city)want=M.min(want,230+120*M.abs(M.cos(c.a*2)));
@@ -2441,9 +2441,10 @@ function human(c,dt){if(window.__auto)return ai(c,dt);if(R.jack){c.thr=-1;c.tb=0
   th=sp>want*1.15?-1:sp>want?0:1}if(inp.brake||kb.ArrowDown||kb.s||PAD.on&&PAD.brk>.25)th=-1;c.thr=th;
  c.tb=inp.turbo||kb.Shift||PAD.turbo?1:0;
  let fir=inp.fire||kb[' ']||PAD.fire;if(!fir&&S.set.auto!==0&&c.ammo>0){aim(c);const t=c._tg;if(t&&(t.x-c.x)**2+(t.y-c.y)**2<380*380){fir=1;if(c===R.me)R.afT=R.t}}if(fir&&c.ammo>0&&c.ft<=0)shoot(c);if(!fir&&c.spinV)c.spinV=M.max(0,c.spinV-dt*1.2);
- if((inp.mine||kb.m||PAD.mine)&&c.mines>0&&c.mt<=0)dropMine(c);
- if(inp.swarm&&c.rk>0&&c.mt2<=0){inp.swarm=0;const n=M.min(3,c.rk),a0=c.a;for(let q=0;q<n;q++){c.a=a0+(q-(n-1)/2)*.22;c.mt2=0;fireRocket(c)}c.a=a0;c.mt2=1.2;pop(c.x,c.y-50,'SWARM!','#ff6a4a',1)}else if((inp.rocket||kb.r||PAD.rk)&&c.rk>0&&c.mt2<=0)fireRocket(c);
- if(c.spCD>0)c.spCD-=dt;if(inp.sp||kb.f||PAD.sp||c.flT>0)special(c,dt);if(c.aoeCD>0)c.aoeCD-=dt;if(inp.aoe||kb.g||PAD.aoe){inp.aoe=0;shockwave(c)}}
+ let aMine=0,aRk=0,aSp=0;if(S.set.auto!==0&&c.alive){const t=c._tg;if(t&&t.alive){const d2=(t.x-c.x)**2+(t.y-c.y)**2;aRk=d2<420*420&&d2>60*60;aSp=d2<260*260}for(const o of R.cars){if(o===c||!o.alive||o.civ||o.parked)continue;const dx=o.x-c.x,dy=o.y-c.y;if(dx*dx+dy*dy<190*190&&dx*M.cos(c.a)+dy*M.sin(c.a)<-20){aMine=1;break}}}   /* Dec 12: secondary weapons on Auto Fire too */
+ if((inp.mine||kb.m||PAD.mine||aMine)&&c.mines>0&&c.mt<=0)dropMine(c);
+ if(inp.swarm&&c.rk>0&&c.mt2<=0){inp.swarm=0;const n=M.min(3,c.rk),a0=c.a;for(let q=0;q<n;q++){c.a=a0+(q-(n-1)/2)*.22;c.mt2=0;fireRocket(c)}c.a=a0;c.mt2=1.2;pop(c.x,c.y-50,'SWARM!','#ff6a4a',1)}else if((inp.rocket||kb.r||PAD.rk||aRk&&c.rk>0&&c.mt2<=0&&(c.rkAT=(c.rkAT||0)-dt)<=0&&(c.rkAT=1.6))&&c.rk>0&&c.mt2<=0)fireRocket(c);
+ if(c.spCD>0)c.spCD-=dt;if(inp.sp||kb.f||PAD.sp||c.flT>0||aSp&&c.spCD<=0)special(c,dt);if(c.aoeCD>0)c.aoeCD-=dt;if(inp.aoe||kb.g||PAD.aoe){inp.aoe=0;shockwave(c)}}
 function ai(c,dt){if(c.boss)return bossAI(c,dt);if(!c.civ&&!c.cop&&!c.parked&&!c.rig&&!c.junk&&R.me&&R.me.alive&&!R.o.demo){if(c.aoeCD==null)c.aoeCD=rnd(3,8);if(c.aoeCD>0)c.aoeCD-=dt;else if((c.x-R.me.x)**2+(c.y-R.me.y)**2<140*140&&M.random()<.04){shockwave(c);c.aoeCD=rnd(7,11)}}if(c.parked){c.thr=0;c.steer=0;c.tb=0;return}const T=R.T,A=c.ai,sp=M.hypot(c.vx,c.vy);
  if(!c.rig&&!c.civ&&!c.cop&&!c.gang&&!T.arena&&!T.city&&!R.o.demo&&R.me&&R.me.alive&&!R.me.fin&&T.N){const gap=prog(R.me)-prog(c),f=clamp(gap/(T.N*.2),-1,1),tg=f>0?1+.17*f:1+.04*f;c.rb+=(tg-c.rb)*M.min(1,dt*.8)}let tx,ty,want=c.spd;
  if(T.city){const ch=(c.cop||c.gang&&(R.gh[c.gz]||0)>=2)&&R.me.alive?R.me:null,gl=ch||c.goal;let direct=0;
@@ -2520,9 +2521,9 @@ function update(dt){const T=R.T,o=R.o;R.t+=dt;HT='';if(S.set.dCd&&R.me&&!o.demo)
  for(const r of R.rk){r.l-=dt;let bt=null,ba=.7;for(const c of R.cars){if(c===r.own||!c.alive)continue;const dx=c.x-r.x,dy=c.y-r.y;if(dx*dx+dy*dy>650*650)continue;const an=angN(M.atan2(dy,dx)-r.a);if(M.abs(an)<M.abs(ba)){ba=an;bt=c}}
   if(bt)r.a+=clamp(ba,-2.6*dt,2.6*dt);r.x+=M.cos(r.a)*r.sp*dt;r.y+=M.sin(r.a)*r.sp*dt;smoke(r.x,r.y,0);
   for(const c of R.cars){if(c===r.own)continue;if((c.x-r.x)**2+(c.y-r.y)**2<(c.l*.5+5)**2){r.dead=1;break}}
-  if(r.l<=0||T.city&&inBlock(r.x,r.y))r.dead=1;if(r.dead)boom(r.x,r.y,1,r.own)}
+  if(r.l<=0||T.city&&inBlock(r.x,r.y))r.dead=1;if(r.dead){R.secK=r.own&&r.own.player?.6:1;boom(r.x,r.y,1,r.own);R.secK=1}}
  R.rk=R.rk.filter(r=>!r.dead);
- for(const m of R.mines){m.arm-=dt;m.ot-=dt;if(m.arm>0)continue;for(const c of R.cars){if(!c.alive||(c===m.own&&m.ot>0))continue;if((c.x-m.x)**2+(c.y-m.y)**2<(c.l*.5+14)**2){m.dead=1;boom(m.x,m.y,1.05,m.own);break}}}
+ for(const m of R.mines){m.arm-=dt;m.ot-=dt;if(m.arm>0)continue;for(const c of R.cars){if(!c.alive||(c===m.own&&m.ot>0))continue;if((c.x-m.x)**2+(c.y-m.y)**2<(c.l*.5+14)**2){m.dead=1;R.secK=m.own&&m.own.player?.6:1;boom(m.x,m.y,1.05,m.own);R.secK=1;break}}}
  R.mines=R.mines.filter(m=>!m.dead);
  R.dist+=M.hypot(R.me.vx,R.me.vy)*dt;if(R.td)R.td.t-=dt;
  for(const f of R.fires){f.t-=dt;if(M.random()<dt*14)flame(f.x+rnd(-8,8),f.y+rnd(-8,8));for(const c of R.cars)if(c!==f.own&&c.alive&&(c.x-f.x)**2+(c.y-f.y)**2<26*26)hurt(c,16*dt,f.own,-1)}R.fires=R.fires.filter(f=>f.t>0);

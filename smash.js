@@ -1,5 +1,4 @@
-// Wreck Rally · Smash Zones (test, Dec 12, 2026). Off unless the page is opened with ?smash=1 (remembered on this
-// device; ?smash=0 turns it off). Brings the Physics Lab into Scrap City: open blocks (vacant lots, building sites,
+// Wreck Rally · Smash Zones (Dec 12, 2026). On for everyone; ?smash=0 turns it off on a device (remembered), ?smash=1 back on. Brings the Physics Lab into Scrap City: open blocks (vacant lots, building sites,
 // junkyards, yards, plazas, parks, car lots) fill with fences, brick walls, crate stacks, barrels and market stalls.
 // Same tricks as the lab and the PC build:
 //  1. FROZEN UNTIL HIT: intact pieces are fixed colliders drawn into one baked picture per block. Zero cost until hit.
@@ -9,7 +8,7 @@
 // Zones are built as you drive near (seeded, so a block always looks the same) and cleared when far behind.
 (() => {
  const q = new URLSearchParams(location.search).get('smash');
- let on = false; try { if (q === '1') localStorage.setItem('wr_smash', '1'); if (q === '0') localStorage.removeItem('wr_smash'); on = localStorage.getItem('wr_smash') === '1' } catch (e) { on = q === '1' }
+ let on = true; try { if (q === '0') localStorage.setItem('wr_smash', '0'); if (q === '1') localStorage.removeItem('wr_smash'); on = localStorage.getItem('wr_smash') !== '0' } catch (e) { on = q !== '0' }   // on for everyone since Dec 12 (Jacob); ?smash=0 turns it off on this device
  const S = window.SMASH = {on, ready: false, live: false};
  if (!on) return;
  const M = Math, TAU = M.PI * 2, PPM = 10;            // 10 game pixels per metre (a car is 42 px, about 4.2 m)
