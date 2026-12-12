@@ -1,5 +1,8 @@
 # Wreck Rally Changelog
 
+## Test Build (Dec 12, 2026) · Smash Zones In Scrap City (Off By Default)
+- Open the game with `?smash=1` to try it; everyone else plays the game exactly as before. Vacant lots, building sites, junkyards, yards, plazas, parks and car lots fill with fences, brick walls, crate stacks, barrels, tyres and market stalls that break into real pieces when you ram or shoot them, then settle as rubble. Smash 40 pieces for a cash drop.
+
 ## 0.9.2 — 2026-12-11 · iPad Polish
 - Steadier on iPads: the old track's picture is let go before the next race loads, the car paint cache has a size limit, and the garage keeps only one spinning car in memory at a time.
 - The touch buttons around the right thumb no longer overlap on iPads, and long names like Shotgun fit on their buttons.

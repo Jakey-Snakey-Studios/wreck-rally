@@ -436,6 +436,7 @@ W3.loaded = 1; W3.ok = 1;
 @keyframes bootP{50%{transform:scale(1.05) rotate(-2deg)}}
 @media (prefers-reduced-motion:reduce){#bootL img{animation:none}}</style>
 <script src="jss-dev.js"></script>
+<script src="smash.js"></script>
 <style>/* the Scrap City button rules sat inside a max-height:680px block, so taller screens (iPad mini landscape is 744) lost them */
 #tCity{grid-column:1/-1;width:100%;align-self:stretch;justify-self:stretch;min-height:clamp(64px,calc(var(--vh)*15),92px);font-size:clamp(24px,calc(var(--vh)*6),34px);line-height:1.05;background:linear-gradient(100deg,#ff4a2e,#c41c12 60%,#7a0c06);box-shadow:0 0 0 2px #ffd23f inset,0 6px 0 #5a0904,0 0 28px rgba(255,70,40,.45)}
 #tCity small{display:block;font-size:.42em;letter-spacing:.08em;opacity:.9;margin-top:4px}</style>
@@ -2122,7 +2123,7 @@ function drawRig(g,c){if(c.boss)return drawBoss(g,c);const L=c.l/2,Wd=c.w/2,dead
   if(q.alive&&!dead){g.fillStyle='#000a';g.fillRect(x-15,-Wd-13,30,5);g.fillStyle='#ffd84a';g.fillRect(x-15,-Wd-13,30*q.hp/q.max,5)}}
  g.restore()}
 function mkProp(ty,x,y){const d={hyd:[6,.8],bin:[9,.12],bench:[13,.35],fence:[12,.1],cone:[8,.04],tire:[10,.12],crate:[14,.25],barrel:[11,.5],pump:[12,9]}[ty];return{ty,x,y,vx:0,vy:0,r:d[0],m:d[1],a:rnd(TAU),av:0,fuse:-1,hp:ty==='barrel'?1:2,dead:0,src:null}}
-function drop(){if(R){try{if(R.T.tiles){for(const t of R.T.tiles.values())t.cv.width=0;R.T.tiles.clear();for(const b of R.T.blds)if(b.cv&&!b.pool)b.cv.width=0}else R.T.cv.width=R.T.cv.height=0}catch(e){}R=null}}
+function drop(){if(window.SMASH&&SMASH.on)SMASH.stop();if(R){try{if(R.T.tiles){for(const t of R.T.tiles.values())t.cv.width=0;R.T.tiles.clear();for(const b of R.T.blds)if(b.cv&&!b.pool)b.cv.width=0}else R.T.cv.width=R.T.cv.height=0}catch(e){}R=null}}
 function startRace(o){
  drop();paused=false;hc={};$('msg').textContent='';
  if(R&&R.T){const oT=R.T;if(oT.cv&&oT.cv.width){oT.cv.width=oT.cv.height=0}if(oT.tiles){for(const t of oT.tiles.values())if(t.cv)t.cv.width=t.cv.height=0;oT.tiles.clear()}}
@@ -2139,7 +2140,7 @@ function startRace(o){
  if(o.bfight){R.bos=mkBoss(o.bfight);R.cars.push(R.bos)}
  if(o.koth)for(const c of R.cars)if(!c.player)c.ai.kh=M.random()<.65;
  if(T.fences&&!o.demo)for(const f of T.fences)R.props.push(Object.assign(mkProp('fence',f.x,f.y),{a:f.a}));
- const me=mkPlayer(o);R.cars.push(me);R.me=me;if(o.city&&!o.demo){const tf=(S.turf||[]).length;if(tf){S.money+=250*tf;cg('Turf Income',250*tf,1);save();setTimeout(()=>{if(R&&R.o.city)say('Turf Income +'+fmt(250*tf),1.4,'good',1)},2600)}}if(!o.city&&!o.demo&&!o.hwy&&!o.rigB&&!o.bfight&&!T.arena)ghostLoad();
+ const me=mkPlayer(o);R.cars.push(me);R.me=me;if(window.SMASH&&SMASH.on)SMASH.start({R:()=>R,sfx,debris,pop,vol,cam:()=>cam});if(o.city&&!o.demo){const tf=(S.turf||[]).length;if(tf){S.money+=250*tf;cg('Turf Income',250*tf,1);save();setTimeout(()=>{if(R&&R.o.city)say('Turf Income +'+fmt(250*tf),1.4,'good',1)},2600)}}if(!o.city&&!o.demo&&!o.hwy&&!o.rigB&&!o.bfight&&!T.arena)ghostLoad();
  if(!o.demo){const mk=o.mk||{};if(mk.fuel){me.spd*=1.12;me.acc*=1.12}if(mk.mines)me.mines+=4;if(mk.ram)me.spk+=3;
   if(mk.sab){const f=R.cars.find(c=>c.drv===o.fav&&!c.player);if(f){f.hp=f.maxHp*.5;f.dent=[.5,.3,.4,.3]}}
   if(S.loan.owe>0&&S.loan.due<0&&!o.run)me.hp=M.min(me.hp,me.maxHp*.6);
@@ -2503,7 +2504,7 @@ function update(dt){const T=R.T,o=R.o;R.t+=dt;HT='';if(S.set.dCd&&R.me&&!o.demo)
  for(let i=0;i<R.cars.length;i++)for(let j=i+1;j<R.cars.length;j++)collide(R.cars[i],R.cars[j]);
  let pDead=0;if(R.resp&&R.resp.length){for(const q of R.resp)if(R.t>=q.t&&!R.cars.some(c=>c.alive&&(c.x-q.p.x)**2+(c.y-q.p.y)**2<110*110)){q.done=1;q.p.pin=.5;R.props.push(q.p);if(vol(q.p.x,q.p.y)>.2)sparks(q.p.x,q.p.y,6)}R.resp=R.resp.filter(q=>!q.done)}
  for(const p of R.props){if(p.dead){pDead=1;continue}if(p.ox==null){p.ox=p.x;p.oy=p.y}if(p.fuse<0&&!p.vx&&!p.vy&&!p.av)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;const f=M.exp(-2.6*dt);p.vx*=f;p.vy*=f;p.a+=p.av*dt;p.av*=f;if(M.abs(p.vx)<.5&&M.abs(p.vy)<.5&&M.abs(p.av)<.02){p.vx=p.vy=p.av=0}if(p.fuse>=0&&!p.dead){p.fuse-=dt;if(p.fuse<0){p.dead=1;wzHit(p.x,p.y,p.ty==='pump'?60:20);if(!R.o.demo)(R.resp=R.resp||[]).push({p:Object.assign({},p,{x:p.ox??p.x,y:p.oy??p.y,vx:0,vy:0,av:0,fuse:-1,hp:p.ty==='barrel'?1:2,dead:0,src:null}),t:R.t+rnd(14,20)});boom(p.x,p.y,p.ty==='pump'?1.8:1.3,p.src,1)}}}
- propGrid();for(const c of R.cars)carProps(c);
+ propGrid();for(const c of R.cars)carProps(c);if(window.SMASH&&SMASH.live)SMASH.step(dt);
  if(pDead||R.props.some(p=>p.dead))R.props=R.props.filter(p=>!p.dead);
  chainUpdate(dt);
  // bullets
@@ -2912,7 +2913,7 @@ function render(){const T=R.T,z=cam.z,shk=RM()?0:cam.sh,sx=rnd(-1,1)*shk,sy=rnd(
  for(const p of R.pk)if(p.rt<=0&&vis(p.x,p.y)&&p.ty==='part'){const b=1+M.sin(R.t*6+p.x)*.1;cx.fillStyle='#ffb02033';cx.beginPath();cx.arc(p.x,p.y,30*b,0,TAU);cx.fill();drawGear(p.x,p.y,15*b,R.t*1.5)}
  for(const p of R.pk)if(p.rt<=0&&vis(p.x,p.y)&&p.ty!=='part'){const k=PKC[p.ty],b=1+M.sin(R.t*5+p.x)*.08;cx.fillStyle='#fff3';cx.beginPath();cx.arc(p.x,p.y,30*b,0,TAU);cx.fill();cx.fillStyle=k[0];cx.beginPath();cx.arc(p.x,p.y,21*b,0,TAU);cx.fill();cx.lineWidth=4;cx.strokeStyle='#140d0a';cx.stroke();cx.fillStyle='#fff';cx.font='27px "Black Ops One",sans-serif';cx.fillText(k[1],p.x,p.y+1)}
  for(const m of R.mines)if(vis(m.x,m.y)){cx.strokeStyle='#16181b';cx.lineWidth=3;cx.beginPath();for(let i=0;i<8;i++){const a=i/8*TAU;cx.moveTo(m.x,m.y);cx.lineTo(m.x+M.cos(a)*13,m.y+M.sin(a)*13)}cx.stroke();cx.fillStyle='#16181b';cx.beginPath();cx.arc(m.x,m.y,9,0,TAU);cx.fill();cx.strokeStyle='#6a7078';cx.lineWidth=2;cx.stroke();cx.fillStyle=M.sin(R.t*14)>0?'#ff2a1a':'#5a0c08';cx.beginPath();cx.arc(m.x,m.y,3.5,0,TAU);cx.fill()}
- for(const p of R.props)if(vis(p.x,p.y))drawProp(p);
+ if(window.SMASH&&SMASH.live)SMASH.draw(cx,cam,vw,vh);for(const p of R.props)if(vis(p.x,p.y))drawProp(p);
  if(R.gs)ghostDraw();if(R.hill)hillDraw();if(T.city){routeDraw();eventsDraw(vis);lightsDraw(vw,vh)}for(const c of R.cars)if(!c.alive&&vis(c.x,c.y))drawCar(cx,c);
  for(const c of R.cars)if(c.alive&&vis(c.x,c.y)){drawCar(cx,c);
   if(c.shield>0){cx.strokeStyle='#7fd0ff';cx.lineWidth=3;cx.globalAlpha=.5+.4*M.sin(R.t*12);cx.beginPath();cx.arc(c.x,c.y,c.l*.75,0,TAU);cx.stroke();cx.globalAlpha=1}

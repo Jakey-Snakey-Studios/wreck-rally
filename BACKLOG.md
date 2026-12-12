@@ -45,6 +45,7 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
 ## Physics Lab (Dec 12, 2026)
 - [x] Test page at `lab/` (not linked from the game): one town block with brick walls, picket fences, glass shop fronts, sheds and houses with roofs, market stalls, crate yards and barrels, all breakable with Rapier 2D physics. Same tricks as the Godot PC build: pieces frozen until hit (drawn as one baked picture), a cap on moving pieces (110 on phones and tablets), settled pieces stamped into a rubble picture, and a plough ahead of the car. Roof panels are overhead: driving under one knocks it off. Laptop test at iPad mini size: about 1,870 pieces, physics 2.5 to 3.4 ms per frame, up to 48 pieces moving.
-- [ ] Jacob plays it on the iPad mini and the laptop; if it feels right, bring it into Scrap City and the arenas (the 2D game would use it as is; Scrap Dome needs the 3D version of Rapier)
+- [x] In the game, test only: Smash Zones in Scrap City (`smash.js`, off unless opened with `?smash=1`, remembered per device; `?smash=0` turns it off). Open blocks (vacant lots, sites, junkyards, yards, plazas, parks, car lots) fill with fences, brick walls, crate stacks, barrels, tyres, market stalls and site glass, built as you drive near and cleared far behind. Cars keep their own handling: kinematic stand-ins push loose pieces and plough frozen ones; bullets break pieces; the game's own recorded wood, wall and crash sounds; a cash drop every 40 pieces. Laptop test at iPad mini size: ~2 ms physics, up to 86 moving, under 50 MB.
+- [ ] Jacob plays Smash Zones (`?smash=1`) on the iPad mini; then tune and turn it on for everyone
 - [ ] Lab is silent: map the recorded crash sounds from `sfx2.mp3` (brick, wood, glass, metal)
 
