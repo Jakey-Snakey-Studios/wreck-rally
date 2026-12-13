@@ -1,5 +1,9 @@
 # Wreck Rally Changelog
 
+## 0.9.12 — 2026-12-12 · New Music
+Jacob: "the music is so bad and fake find some free stufff". He auditioned eleven Pixabay tracks and picked six; all twelve old tracks are gone.
+- Races: High Energy Rock, Action Rock, Fast And Strong. Scrap City (and menus): Thrash Metal, Burning Up. Boss fights: Battle.
+
 ## 0.9.11 — 2026-12-12 · No Voices, Closer Auto Fire
 Jacob: "the voices are terrible take them out. the autofire is a little broken, make it fire when cars are closer".
 - The announcer and the Scrap City voice lines are gone (the Announcer setting is removed too). On-screen callouts stay.

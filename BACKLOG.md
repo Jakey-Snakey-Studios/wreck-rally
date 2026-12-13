@@ -5,12 +5,12 @@ The feel to aim for: a progressive time waster like a good 2000s PC game. One mo
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.9.12 (New Music, Dec 12, 2026)
+- [x] Music is bad and fake (Jacob, Dec 12): six Pixabay tracks he picked replace all twelve
+
 ## Done In 0.9.11 (No Voices, Closer Auto Fire, Dec 12, 2026)
 - [x] Voices are terrible, take them out (Jacob, Dec 12)
 - [x] Auto Fire a little broken, fire when cars are closer (Jacob, Dec 12)
-
-## Next
-- [ ] Music is bad and fake (Jacob, Dec 12): shortlist free recorded tracks for him to audition
 
 ## Done In 0.9.10 (Real Machine Guns, Dec 12, 2026)
 - [x] Machine guns still sound fake (Jacob, Dec 12): real AK 5 rounds, Option A on the audition page

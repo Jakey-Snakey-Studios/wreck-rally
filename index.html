@@ -1110,8 +1110,8 @@ function engV8(sp,on,sk){try{if(!eng8){const g=ac.createGain(),f=ac.createBiquad
   eng8.f.frequency.setTargetAtTime(thr?7000:2200+rpm*.4,t,.08);eng8.g.gain.setTargetAtTime(on&&S.set.sound?(thr?.19:.12):0,t,.09);
   if(eng8.sk){eng8.sk.g.gain.setTargetAtTime(on&&S.set.sound?M.min(1,sk)*.12:0,t,.07);eng8.sk.s.playbackRate.setTargetAtTime(.9+M.min(1,sk)*.15+M.min(sp,400)/4000,t,.1)}}catch(e){}}
 
-// ---------- music: licensed CC0 rock and metal (music/), Jacob keeps or cuts each track in Settings > Music ----------
-const MUS=[{id:'wreck-roadway',n:"Super Wreck Roadway",by:"Umplix",role:'race',loop:1},{id:'speedway',n:"Speedway",by:"Umplix",role:'race',loop:0},{id:'umplix-rock',n:"Rock Run",by:"Umplix",role:'race',loop:0},{id:'electric-rock',n:"Electric Rock",by:"Pro Sensory (Alex McCulloch)",role:'race',loop:0},{id:'hot-roadway',n:"Hot Roadway",by:"MintoDog",role:'race',loop:0},{id:'downtown',n:"Downtown Destruction",by:"Ragnar Random",role:'city',loop:0},{id:'rock-city',n:"Rock City Ransom",by:"Ragnar Random",role:'city',loop:0},{id:'w4ck',n:"W4CK (Punk Metal)",by:"madworldgames",role:'city',loop:0},{id:'thrash',n:"Plutonian Thrash",by:"Ragnar Random",role:'city',loop:0},{id:'boss8',n:"Boss Battle 8 (Metal)",by:"nene",role:'boss',loop:1},{id:'boss9',n:"Boss Battle 9 (Metal)",by:"nene",role:'boss',loop:1},{id:'cult',n:"Untitled Metal Track",by:"Kistol",role:'menu',loop:0}];
+// ---------- music: Pixabay Music rock and metal picked by Jacob (Dec 12) (music/), Jacob keeps or cuts each track in Settings > Music ----------
+const MUS=[{id:'high-energy-rock',n:"High Energy Rock",by:"331music",role:'race',loop:0},{id:'action-rock',n:"Action Rock",by:"JonasBlakewood",role:'race',loop:0},{id:'fast-and-strong',n:"Fast And Strong",by:"Strawberry_Candy",role:'race',loop:0},{id:'thrash-metal',n:"Thrash Metal",by:"alex-morgan",role:'city',loop:0},{id:'burning-up',n:"Burning Up",by:"Strawberry_Candy",role:'city',loop:0},{id:'battle',n:"Battle",by:"JonasBlakewood",role:'boss',loop:1}];
 const MROLE={race:'Races',city:'Scrap City',boss:'Boss Fights',menu:'Menus'};
 let musEl=null,musSrc=null,musMode='',musCur=null,musWant=0,musPrev=null;
 const musKept=t=>!((S.set.mcut||{})[t.id]);
@@ -1757,7 +1757,7 @@ const STORY=[
  ['The End Of The Road','Beat the boss of The Void. There is nothing after this. Except more racing. There is always more racing.',()=>!!S.wd.beat[5],()=>S.wd.beat[5]?'1/1':'0/1',100000]];
 const golds=()=>Object.values(S.med||{}).filter(v=>v>=3).length;
 // ---------- 1.0: driver name, records, trophies, credits, version ----------
-const VERSION='0.9.11';
+const VERSION='0.9.12';
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PN=()=>((S&&S.name)||'').trim()||'Driver';
 let lsub='stand';

@@ -17,20 +17,14 @@ Asphalt, grass, dirt, concrete and sand textures from Poly Haven (polyhaven.com)
 
 three.js, MIT licence (lib/THREE-LICENSE.txt).
 
-## Music
-All CC0 (public domain), from OpenGameArt.org via the zuujis-cc0 mirror on GitHub. Trimmed, level-matched to about -16 LUFS and re-encoded for the game.
-- Super Wreck Roadway by Umplix
-- Speedway by Umplix
-- Rock Run by Umplix
-- Electric Rock by Pro Sensory (Alex McCulloch)
-- Hot Roadway by MintoDog
-- Downtown Destruction by Ragnar Random
-- Rock City Ransom by Ragnar Random
-- W4CK (Punk Metal) by madworldgames
-- Plutonian Thrash by Ragnar Random
-- Boss Battle 8 (Metal) by nene
-- Boss Battle 9 (Metal) by nene
-- Untitled Metal Track by Kistol
+## Music (0.9.12)
+From Pixabay Music, under the Pixabay Content License (free for games, no attribution required; credited anyway). Picked by Jacob from an audition shortlist, level-matched to about -16 LUFS and re-encoded for the game.
+- High Energy Rock (Catchy Music) by 331music — https://pixabay.com/music/hard-rock-high-energy-rock-catchy-music-635049/
+- Action Rock by JonasBlakewood — https://pixabay.com/music/rock-action-rock-626833/
+- Sport Intense Metal (Fast And Strong) by Strawberry_Candy — https://pixabay.com/music/metal-sport-intense-metal-fast-and-strong-622134/
+- Thrash Metal by alex-morgan — https://pixabay.com/music/metal-thrash-metal-591343/
+- Action Heavy Metal (Burning Up) by Strawberry_Candy — https://pixabay.com/music/metal-action-heavy-metal-burning-up-640297/
+- Battle by JonasBlakewood — https://pixabay.com/music/metal-battle-battle-music-595522/
 
 ## Blast Move (0.9.5)
 - Boom and sub-bass layer: the studio's Major Invasion explosion set (BigSoundBank by Joseph Sardin, CC0, and Sonniss GDC bundle explosions, royalty-free). Mixed and pitched for Wreck Rally (`blast.mp3`).
