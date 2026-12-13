@@ -206,7 +206,7 @@ function shake(s) { shk = M.max(shk, s) }
 // sounds: Wreck Rally's own recorded effects, never synthesized. Wall and crash hits come from the game's sprite (sfx3.mp3) at the
 // same offsets the game uses (FXI in index.html); wood is the game's own recorded wood sample (window.SND.wood, copied to wood.mp3).
 // Glass, barrels and metal use the crash takes, like smash.js does in the game.
-const FXI = {crash1: [2.3792, 0.2865], crash2: [2.8157, 0.3497], crash3: [3.3154, 0.8], wall: [5.252, 0.55], thud: [5.952, 0.3]};
+const FXI = {crash1: [2.61, 0.2865], crash2: [3.0465, 0.3497], crash3: [3.5462, 0.8], wall: [5.4828, 0.55], thud: [6.1828, 0.3]};
 const SNDMAP = {brick: [['wall'], .75, .1], glass: [['crash1', 'crash2'], .55, .07], metal: [['crash2', 'crash3'], .6, .07],
  wood: [['wood'], .55, .12], cloth: [['thud'], .3, .12], soft: [['thud'], .22, .12]};   // kind: [takes, volume, min gap in s]
 let AC = null, MG = null, FXB = null, WOODB = null, sndOn = true;

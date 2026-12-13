@@ -1,5 +1,9 @@
 # Wreck Rally Changelog
 
+## 0.9.10 — 2026-12-12 · Real Machine Guns
+Jacob: "the machine gun and machine gun 2 sounds are still fake". He auditioned three real weapons from the studio library and picked Option A.
+- Every machine gun now fires real AK 5 rounds recorded right beside the shooter (Pole Position, Warfare 2 Library). The heavy gun plays them lower and the minigun higher, as before.
+
 ## 0.9.9 — 2026-12-12 · Better Bullet Hits
 Jacob: "the bullet hits sound weird" (one of the 0.9.8 sources turned out to be pitched-down coins). He auditioned five options and picked Option G.
 - Bullet hits are now a hammer striking an oil barrel (Pole Position, Metal Hit Sweeteners): a dull, heavy thunk with no ring.

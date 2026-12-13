@@ -38,8 +38,9 @@ All CC0 (public domain), from OpenGameArt.org via the zuujis-cc0 mirror on GitHu
 
 ## Sound Effects (0.9.8: every sound recorded)
 Built into `sfx3.mp3` by `tools/rec_sfx.py`. Nothing is synthesized.
-- Gunfire, crashes, metal, glass, explosions, launches and specials: CC0 recordings collected in EternityForest/Free-SFX (Superpowers asset packs and rubberduck on OpenGameArt) and Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0 — the Scrap Dome sound set.
-- From Jacob's Sonniss GDC Game Audio Bundle library (royalty free, no credit required): Pole Position, The Metal Hit Sweeteners Library (oil barrel hammer hit, bullet hits), The Indoor Gun Acoustics 2 Library (MP5 hall tail on gunfire) and The Vehicle Doors and More Library (Man Lions coach horn, race GO); 344 Audio, Car Foley Vol. 1 (headlight switch, button clicks); BluezoneCorp, Industrial Lever Switch (pickups, countdown and ticks) and High Voltage (beam weapon arc); Mechanical Wave, Cinematic Feel (rank-up hit); Rogue Waves, Metal Tensions (overdriven guitar sting); Bryan Gold, 1967 Corvette Convertible Work-Up (car door, car-jacking); Rescopic Sound, Distinct Whooshes (ramp jump).
+- Machine guns: AK 5 rounds from Pole Position, The Warfare 2 Library (Sonniss GDC bundle).
+- Crashes, metal, glass, explosions, launches and specials: CC0 recordings collected in EternityForest/Free-SFX (Superpowers asset packs and rubberduck on OpenGameArt) and Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0 — the Scrap Dome sound set.
+- From Jacob's Sonniss GDC Game Audio Bundle library (royalty free, no credit required): Pole Position, The Metal Hit Sweeteners Library (oil barrel hammer hit, bullet hits), The Vehicle Doors and More Library (Man Lions coach horn, race GO); 344 Audio, Car Foley Vol. 1 (headlight switch, button clicks); BluezoneCorp, Industrial Lever Switch (pickups, countdown and ticks) and High Voltage (beam weapon arc); Mechanical Wave, Cinematic Feel (rank-up hit); Rogue Waves, Metal Tensions (overdriven guitar sting); Bryan Gold, 1967 Corvette Convertible Work-Up (car door, car-jacking); Rescopic Sound, Distinct Whooshes (ramp jump).
 - Freesound.org, all CC0 1.0:
   - "Chrysler LHS tire squeal 02" by audible-edge — https://freesound.org/s/71737/ (tyre squeal loop)
   - "Drop Coins 2" by FlatHill — https://freesound.org/s/211454/ (cash)

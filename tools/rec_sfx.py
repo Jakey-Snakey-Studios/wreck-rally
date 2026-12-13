@@ -55,14 +55,11 @@ FXI = json.loads('{"gat1": [0.15, 0.2], "gat2": [0.5, 0.2012], "gat3": [0.8511, 
 old = load(os.path.join(ROOT, 'sfx2.mp3'), False)   # the 0.9.7 sprite as shipped (git show 3ffcad7:sfx2.mp3 > sfx2.mp3); kept takes are not re-levelled
 S = {k: old[n(a):n(a) + n(d)].copy() for k, (a, d) in FXI.items()}
 
-# ---- gunfire: the recorded machine gun rounds, each with a recorded hall tail (Indoor Gun Acoustics MP5) instead of synth noise
-mg = R('machinegun.opus'); ons = onsets(mg, .35, .045)
-cand = sorted(range(2, len(ons) - 2), key=lambda k: -np.max(np.abs(mg[ons[k]:ons[k + 1]])))[:3]
-mp5 = L('Weapons/Pole Position - The Indoor Gun Acoustics 2 Library/MP5 9mm - FIRING - Large Hall - Bursts - 1m Side - MKH8060.wav')
-mo = onsets(mp5, .5, .06); tail = mp5[mo[-1] + n(.05):mo[-1] + n(.25)].copy(); tail = fade(lp(tail, 3000) / (np.max(np.abs(tail)) + 1e-9), .01, .08)
-for j, k in enumerate(cand):
-    a0 = ons[k] - n(.003); shot = mg[a0:ons[k + 1] - n(.004)].copy(); shot *= np.linspace(1, .55, len(shot))
-    S['gat%d' % (j + 1)] = norm(sat(lay((0, shot * 1.1), (len(shot) / SR - .004, tail * .35)), 1.5), .95)
+# ---- gunfire: real AK 5 rounds recorded beside the shooter (Pole Position, Warfare 2 Library), Jacob's pick (Dec 12, Option A)
+AK = L('Impacts and Destruction/Pole Position - The Warfare 2 Library/Ak 5 - FIRING - Hit Metal Armor Plate - Single Shots 2 - HANDHELD NEAR SHOOTER - MS - 418-S.wav')
+ao = sorted(onsets(AK, .5, .3), key=lambda i: -np.max(np.abs(AK[i:i + 400])))[:3]
+for j, i in enumerate(sorted(ao)):
+    S['gat%d' % (j + 1)] = norm(fade(AK[max(0, i - n(.003)):max(0, i - n(.003)) + n(.32)], .001, .06), .95)
 # ---- bullet hits: a hammer on an oil barrel (Pole Position, Metal Hit Sweeteners), Jacob's pick (Dec 12) over the ringing metal take
 BAR = L('Impacts and Destruction/Pole Position - The Metal Hit Sweeteners Library/Oil Barrel - HIT - Hammer - Take 2.wav')
 ob = sorted(onsets(BAR, .3, .08), key=lambda i: -np.max(np.abs(BAR[i:i + 300])))[:3]
