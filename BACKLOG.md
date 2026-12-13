@@ -5,6 +5,12 @@ The feel to aim for: a progressive time waster like a good 2000s PC game. One mo
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.9.9 (Bullet Hits, Dec 12, 2026)
+- [x] Bullet hits sound weird (Jacob, Dec 12): swapped for the oil-barrel hammer hit he picked (Option G)
+
+## Next
+- [ ] Machine guns still sound fake (Jacob, Dec 12): pick a real weapon from the audition page (AK 5 close, AK 5 hall, MP5 hall) and rebuild gat1-3
+
 ## Done In 0.9.8 (Every Sound Recorded, Dec 12, 2026)
 - [x] Replace every code-made sound with recordings (Jacob, Dec 12: studio-wide sound sweep): tones, noise bursts, synth fallbacks, the firing-pulse engine and the white-noise skid
 - [x] The "shot damage ting": the ringing metal bullet-hit take swapped for recorded bullets hitting a car

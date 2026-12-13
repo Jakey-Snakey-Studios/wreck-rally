@@ -63,10 +63,11 @@ mo = onsets(mp5, .5, .06); tail = mp5[mo[-1] + n(.05):mo[-1] + n(.25)].copy(); t
 for j, k in enumerate(cand):
     a0 = ons[k] - n(.003); shot = mg[a0:ons[k + 1] - n(.004)].copy(); shot *= np.linspace(1, .55, len(shot))
     S['gat%d' % (j + 1)] = norm(sat(lay((0, shot * 1.1), (len(shot) / SR - .004, tail * .35)), 1.5), .95)
-# ---- bullet hits: recorded bullets hitting a car (Freesound CC0), no ringing metal
-FS = 'Impacts and Destruction/Freesound CC0/'
-hits = loudest_hits(L(FS + 'bullet-hits-the-car_BorekPL_399550.mp3'), 2, .22) + loudest_hits(L(FS + 'bullet-impacts_pushkin_144444.mp3'), 1, .22)
-for i, h in enumerate(hits): S['hit%d' % (i + 1)] = norm(lp(h, 7000), .9)
+# ---- bullet hits: a hammer on an oil barrel (Pole Position, Metal Hit Sweeteners), Jacob's pick (Dec 12) over the ringing metal take
+BAR = L('Impacts and Destruction/Pole Position - The Metal Hit Sweeteners Library/Oil Barrel - HIT - Hammer - Take 2.wav')
+ob = sorted(onsets(BAR, .3, .08), key=lambda i: -np.max(np.abs(BAR[i:i + 300])))[:3]
+hits = [fade(BAR[max(0, i - n(.002)):max(0, i - n(.002)) + n(.2)], .001, .05) for i in sorted(ob)]
+for i, h in enumerate(hits): S['hit%d' % (i + 1)] = norm(lp(h, 5000), .9)
 # ---- crashes, wall and booms that had the old synth version mixed under them: recordings only now
 S['crash2'] = norm(trim(R('metal_03.opus'), .36))
 S['crash4'] = norm(sat(lay((0, trim(R('metal_05.opus'), .84)), (.02, trim(R('bfh1_glass_breaking_01.opus'), .76) * .55))))

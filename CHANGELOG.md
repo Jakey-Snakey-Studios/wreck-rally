@@ -1,5 +1,9 @@
 # Wreck Rally Changelog
 
+## 0.9.9 — 2026-12-12 · Better Bullet Hits
+Jacob: "the bullet hits sound weird" (one of the 0.9.8 sources turned out to be pitched-down coins). He auditioned five options and picked Option G.
+- Bullet hits are now a hammer striking an oil barrel (Pole Position, Metal Hit Sweeteners): a dull, heavy thunk with no ring.
+
 ## 0.9.8 — 2026-12-12 · Every Sound Recorded
 Jacob: replace the placeholder and synthesized sounds across the games. Studio rule: recorded or licensed sound only, never synthesized beeps.
 - **No more beeps:** the game no longer makes any sound in code. Every Web Audio tone and noise burst is gone, including the fallbacks that played while sounds were loading.
