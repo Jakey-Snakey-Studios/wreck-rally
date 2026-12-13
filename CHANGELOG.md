@@ -1,5 +1,17 @@
 # Wreck Rally Changelog
 
+## 0.9.8 — 2026-12-12 · Every Sound Recorded
+Jacob: replace the placeholder and synthesized sounds across the games. Studio rule: recorded or licensed sound only, never synthesized beeps.
+- **No more beeps:** the game no longer makes any sound in code. Every Web Audio tone and noise burst is gone, including the fallbacks that played while sounds were loading.
+- **Bullet hits:** the ringing metal "ting" on every hit is replaced by recorded bullets hitting a car.
+- **Engine:** a recorded Corvette Z06 V8 (the Scrap Dome recording, five loops from idle to top revs) replaces the old engine, which was rendered in code from firing pulses.
+- **Tyres:** drifting and sliding play a recorded tyre squeal instead of filtered hiss.
+- **Gunfire:** the machine-gun rounds keep their recorded crack and now ring out with a recorded hall tail from the Sonniss library instead of a synth tail. Crashes, wall hits and big booms that had a synth layer mixed under them are rebuilt from the recordings alone, at the same loudness.
+- **Menus and pickups:** button clicks are a car headlight switch, pickups a small lever, cash a handful of coins dropping, rank-ups a cinematic hit.
+- **Races:** the start countdown is a heavy lever clunk with a coach air horn for GO; a win plays an overdriven guitar sting.
+- **Scrap City:** car-jacking opens and slams a real car door; ramps throw a wind whoosh; combos hit the guitar sting; the level crossing rings a real railway bell and the train roars through with its horn; The Tank arrives with a cannon thump; the beam weapon crackles with a recorded electric arc; drift tiers and the results count-up tick with recorded switches.
+- New sound sprite `sfx3.mp3` built by `tools/rec_sfx.py`; `eng.wav` is the recorded V8. All sources are listed in CREDITS.md.
+
 ## 0.9.7 — 2026-12-12 · Menu Polish, Hints That Retire, Lab Sounds
 - Settings, pause and results screens get the same polish as the title and Garage: headings in Title Case instead of all capitals, no text smaller than 13 px, buttons at least 44 px tall on touch screens (Settings buttons were 34 px on phones), numbers that don't shift, long labels and names that wrap instead of being cut off, and the same press and yellow keyboard-focus outline as the title buttons. The pause buttons slide in one after another.
 - Results: "After Action Report" is readable (it was about 9 px on phones), "(Already Earned)" and the city payout cap line are in Title Case.

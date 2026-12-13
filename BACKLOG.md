@@ -5,6 +5,11 @@ The feel to aim for: a progressive time waster like a good 2000s PC game. One mo
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.9.8 (Every Sound Recorded, Dec 12, 2026)
+- [x] Replace every code-made sound with recordings (Jacob, Dec 12: studio-wide sound sweep): tones, noise bursts, synth fallbacks, the firing-pulse engine and the white-noise skid
+- [x] The "shot damage ting": the ringing metal bullet-hit take swapped for recorded bullets hitting a car
+- [ ] Jacob's ears: listen on the iPad and iPhone, especially the GO horn, the guitar sting on combos and wins, and the train crossing — say which to swap
+
 ## Done In 0.9.7 (Menu Polish, Dec 12, 2026)
 - [x] UI pass on Settings, pause and results: Title Case headings, 13 px minimum text, 44 px touch targets, tabular numbers, wrapping instead of clipping, press and focus states
 - [x] Control hints retire after the move is done twice ("Steer Your Wreck", "Stop Inside To Hide"; counts saved in `S.mv`)
