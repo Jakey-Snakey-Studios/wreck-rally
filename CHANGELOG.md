@@ -1,5 +1,10 @@
 # Wreck Rally Changelog
 
+## 0.9.11 — 2026-12-12 · No Voices, Closer Auto Fire
+Jacob: "the voices are terrible take them out. the autofire is a little broken, make it fire when cars are closer".
+- The announcer and the Scrap City voice lines are gone (the Announcer setting is removed too). On-screen callouts stay.
+- Auto Fire waits until a car is closer: 330 in Scrap City (was 570) and 264 in races (was 456). Auto rockets follow suit (360 city, 288 races).
+
 ## 0.9.10 — 2026-12-12 · Real Machine Guns
 Jacob: "the machine gun and machine gun 2 sounds are still fake". He auditioned three real weapons from the studio library and picked Option A.
 - Every machine gun now fires real AK 5 rounds recorded right beside the shooter (Pole Position, Warfare 2 Library). The heavy gun plays them lower and the minigun higher, as before.
