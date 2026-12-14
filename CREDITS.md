@@ -43,3 +43,16 @@ Built into `sfx3.mp3` by `tools/rec_sfx.py`. Nothing is synthesized.
 
 ## Engine (0.9.8)
 Engine sound made from "Chevrolet Corvette Z06 - engine and exhaust sound" by Odonnell Chevy Buick (YouTube), via Wikimedia Commons, licensed CC BY 3.0 (creativecommons.org/licenses/by/3.0). Changed: cut into five loops, held to a steady pitch, levelled and filtered (scrap-dome `src/eng_rec.py`), shared with Scrap Dome.
+
+## City Models (added Dec 14, 2026; staged in assets/city-real, not yet placed in the game)
+From Sketchfab, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: textures resized to 512 px and converted to WebP with glTF-Transform.
+- graffiti.glb: "Graffiti Building" by jimbogies, https://sketchfab.com/3d-models/graffiti-building-9e12d721fec84688b73ec381dec272e6
+- asiannight.glb: "Asian Themed Low Poly Night City Buildings" by 99.Miles, https://sketchfab.com/3d-models/asian-themed-low-poly-night-city-buildings-9f0343aff4814b758dc6e905aba5b5e0
+- neon.glb: "Game Ready Japanese Small Vertical Neon Sign" by Alex Bes, https://sketchfab.com/3d-models/game-ready-japanese-small-vertical-neon-sign-5849c107ecb7472bb1eef028f5b97f0d
+- signs.glb: "Signboard Asset Pack" by Ret.ouchs, https://sketchfab.com/3d-models/signboard-asset-pack-7793931a8c5046b8883564a5c9d6370e
+- fence.glb: "Modular Urban Fence Pack (w/ graffiti textures)" by TampaJoey, https://sketchfab.com/3d-models/modular-urban-fence-pack-w-graffiti-textures-1cf3690327bd449881ba6857d8fe7caf
+- oldfence.glb: "Old | Street | Fences | Pack" by YadroGames, https://sketchfab.com/3d-models/old-street-fences-pack-0953ef9c6e9b4a099daf53f91d29cf09
+- asianshop.glb: "Asian Shop Pack Free Gameready" by abhayexe, https://sketchfab.com/3d-models/asian-shop-pack-free-gameready-2f603ad8d5c640f7b9794f6916f9fbdd
+- ccity.glb: "CCity Building Set 1" by Neberkenezer, https://sketchfab.com/3d-models/ccity-building-set-1-a2d5c7bfcc2148fb8994864c43dfcc97
+- nightsky.glb: "Low Poly Night City Building Skyline" by 99.Miles, https://sketchfab.com/3d-models/low-poly-night-city-building-skyline-b0035b8713b048bb8ddf311ee67c28c8
+- street.glb: "Street Asset Pack" by vmatthew, https://sketchfab.com/3d-models/street-asset-pack-f3eb47d02e2e4ab290e66752fa354b48
