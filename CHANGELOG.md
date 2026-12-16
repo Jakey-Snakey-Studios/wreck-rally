@@ -1,5 +1,10 @@
 # Wreck Rally Changelog
 
+## 0.9.13 — 2026-12-16 · Home Screen Fix
+- Fills the whole iPhone screen when played from the Home Screen. Newer iOS left a black strip along the bottom that could hide bottom buttons; the game now stretches to the full screen height (the fix Storm Talon got on Dec 13, now in every studio game).
+- After turning the phone, full-screen layers no longer keep the height from the other way round (which pushed menus and the turn card's message off the screen).
+- The Turn Your Phone card clears promptly after you turn the phone, and looks again once the turn settles, so it can't hang around when iOS reports the old screen size for a moment.
+
 ## 0.9.12 — 2026-12-12 · New Music
 Jacob: "the music is so bad and fake find some free stufff". He auditioned eleven Pixabay tracks and picked six; all twelve old tracks are gone.
 - Races: High Energy Rock, Action Rock, Fast And Strong. Scrap City (and menus): Thrash Metal, Burning Up. Boss fights: Battle.
