@@ -1,5 +1,8 @@
 # Wreck Rally Changelog
 
+## 0.9.14 — 2026-12-16 · Faster Start
+- The engine sound file is half the size (764 KB to 382 KB), so the game starts sooner on a slow connection. It sounds the same: the game already filters the engine above 6 kHz, and the new file keeps everything up to 11 kHz. Each rev loop was resampled as a closed loop, so the loops stay seamless.
+
 ## 0.9.13 — 2026-12-16 · Home Screen Fix
 - Fills the whole iPhone screen when played from the Home Screen. Newer iOS left a black strip along the bottom that could hide bottom buttons; the game now stretches to the full screen height (the fix Storm Talon got on Dec 13, now in every studio game).
 - After turning the phone, full-screen layers no longer keep the height from the other way round (which pushed menus and the turn card's message off the screen).

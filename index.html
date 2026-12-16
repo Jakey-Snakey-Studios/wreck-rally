@@ -1109,7 +1109,7 @@ const sfx={
  emp:v=>{pfx('implode',M.min(1.3,v*1.2))},rank:()=>{pfx('rank',.8,1,.3)}};
 // engine: one real car (Corvette Z06 V8, CC BY 3.0 via Wikimedia Commons, the Scrap Dome recording): idle plus four stretches of revs,
 // each held to a steady note and looped; [start, length, RPM where the loop plays at its own pitch]
-const ENGI={idle:[0,174060,716],low:[174060,70894,1062],mid:[244954,42529,2068],hi:[287483,70575,3849],top:[358058,33047,5174]},ENGSR=44100;let eng8=null,ENGK=null;
+const ENGI={idle:[0,87030,716],low:[87030,35447,1062],mid:[122477,21264,2068],hi:[143741,35288,3849],top:[179029,16524,5174]},ENGSR=22050;let eng8=null,ENGK=null;
 function engSet(sp,on,sk=0){if(!ac||!ENGB)return;return engV8(sp,on,sk)}
 function engV8(sp,on,sk){try{if(!eng8){const g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=6000;g.gain.value=0;f.connect(g);g.connect(mg);eng8={g,f,gear:0,L:{}};for(const k in ENGI){const q=ENGI[k],s=ac.createBufferSource(),gg=ac.createGain();s.buffer=ENGB;s.loop=true;s.loopStart=q[0]/ENGSR;s.loopEnd=(q[0]+q[1])/ENGSR;gg.gain.value=0;s.connect(gg);gg.connect(f);s.start(0,(q[0]+M.random()*q[1]*.9)/ENGSR);eng8.L[k]={s,g:gg,rpm:q[2]}}}
   if(!eng8.sk&&FXB&&FXI.skid){const q=FXI.skid,s=ac.createBufferSource(),gg=ac.createGain();s.buffer=FXB;s.loop=true;s.loopStart=q[0];s.loopEnd=q[0]+q[1];gg.gain.value=0;s.connect(gg);gg.connect(mg);s.start(0,q[0]);eng8.sk={s,g:gg}}
@@ -1769,7 +1769,7 @@ const STORY=[
  ['The End Of The Road','Beat the boss of The Void. There is nothing after this. Except more racing. There is always more racing.',()=>!!S.wd.beat[5],()=>S.wd.beat[5]?'1/1':'0/1',100000]];
 const golds=()=>Object.values(S.med||{}).filter(v=>v>=3).length;
 // ---------- 1.0: driver name, records, trophies, credits, version ----------
-const VERSION='0.9.13';
+const VERSION='0.9.14';
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PN=()=>((S&&S.name)||'').trim()||'Driver';
 let lsub='stand';
