@@ -1,0 +1,2595 @@
+{
+ "cars": [
+  {
+   "name": "Rustbucket",
+   "tr": "luck",
+   "price": 0,
+   "spd": 330,
+   "acc": 260,
+   "grip": 7,
+   "hp": 100,
+   "l": 42,
+   "w": 23,
+   "nose": 0.25,
+   "tail": 0.12,
+   "cab": "[-.5,.2]",
+   "col": "#d42a1e",
+   "stripe": 0,
+   "blurb": "It runs. Mostly.",
+   "slug": "rustbucket",
+   "sw": 126,
+   "sh": 48
+  },
+  {
+   "name": "Stinger",
+   "tr": "guns",
+   "price": 4000,
+   "spd": 375,
+   "acc": 300,
+   "grip": 7.6,
+   "hp": 125,
+   "l": 46,
+   "w": 23,
+   "nose": 0.35,
+   "tail": 0.2,
+   "cab": "[-.45,.22]",
+   "col": "#e3261b",
+   "stripe": "#fff",
+   "blurb": "Quick, light and angry.",
+   "slug": "stinger",
+   "sw": 138,
+   "sh": 58
+  },
+  {
+   "name": "Bulldog",
+   "tr": "ram",
+   "price": 12000,
+   "spd": 405,
+   "acc": 330,
+   "grip": 7.4,
+   "hp": 185,
+   "l": 49,
+   "w": 27,
+   "nose": 0.12,
+   "tail": 0.08,
+   "cab": "[-.1,.4]",
+   "bed": 1,
+   "col": "#c41c12",
+   "stripe": 0,
+   "blurb": "A truck that hits like a wall.",
+   "slug": "bulldog",
+   "sw": 147,
+   "sh": 65
+  },
+  {
+   "name": "Fang",
+   "tr": "slip",
+   "price": 30000,
+   "spd": 455,
+   "acc": 385,
+   "grip": 8.6,
+   "hp": 155,
+   "l": 48,
+   "w": 24,
+   "nose": 0.45,
+   "tail": 0.25,
+   "cab": "[-.4,.15]",
+   "spoiler": 1,
+   "col": "#f0301f",
+   "stripe": "#111",
+   "blurb": "Low, sharp and very fast.",
+   "slug": "fang",
+   "sw": 144,
+   "sh": 66
+  },
+  {
+   "name": "Hellfire",
+   "tr": "fire",
+   "price": 70000,
+   "spd": 510,
+   "acc": 435,
+   "grip": 9.2,
+   "hp": 200,
+   "l": 51,
+   "w": 25,
+   "nose": 0.5,
+   "tail": 0.2,
+   "cab": "[-.35,.1]",
+   "spoiler": 1,
+   "col": "#b3120a",
+   "stripe": "#ffb020",
+   "blurb": "The fastest thing on four wheels.",
+   "slug": "hellfire",
+   "sw": 153,
+   "sh": 67
+  },
+  {
+   "name": "Gnat",
+   "tr": "drift",
+   "price": 2000,
+   "spd": 350,
+   "acc": 330,
+   "grip": 8.4,
+   "hp": 80,
+   "l": 38,
+   "w": 21,
+   "nose": 0.3,
+   "tail": 0.25,
+   "cab": "[-.5,.25]",
+   "col": "#e3261b",
+   "stripe": 0,
+   "blurb": "Tiny, twitchy and made of tin.",
+   "slug": "gnat",
+   "sw": 114,
+   "sh": 74
+  },
+  {
+   "name": "Brick",
+   "tr": "wall",
+   "price": 7000,
+   "spd": 360,
+   "acc": 280,
+   "grip": 7,
+   "hp": 230,
+   "l": 50,
+   "w": 28,
+   "nose": 0.05,
+   "tail": 0.03,
+   "cab": "[.25,.8]",
+   "bed": 1,
+   "col": "#c41c12",
+   "stripe": 0,
+   "blurb": "A delivery van with a grudge.",
+   "slug": "brick",
+   "sw": 150,
+   "sh": 66
+  },
+  {
+   "name": "Rattler",
+   "tr": "turbo",
+   "price": 20000,
+   "spd": 440,
+   "acc": 400,
+   "grip": 7.6,
+   "hp": 165,
+   "l": 50,
+   "w": 25,
+   "nose": 0.2,
+   "tail": 0.15,
+   "cab": "[-.45,.05]",
+   "spoiler": 1,
+   "col": "#d42a1e",
+   "stripe": "#fff",
+   "blurb": "All engine, no manners.",
+   "slug": "rattler",
+   "sw": 150,
+   "sh": 58
+  },
+  {
+   "name": "Juggernaut",
+   "tr": "blast",
+   "price": 45000,
+   "spd": 430,
+   "acc": 340,
+   "grip": 7.8,
+   "hp": 300,
+   "l": 52,
+   "w": 29,
+   "nose": 0.15,
+   "tail": 0.1,
+   "cab": "[-.05,.45]",
+   "bed": 1,
+   "col": "#b3120a",
+   "stripe": 0,
+   "blurb": "Armour plate on wheels. Nothing stops it.",
+   "slug": "juggernaut",
+   "sw": 156,
+   "sh": 68
+  },
+  {
+   "name": "Soccer Mom",
+   "tr": "luck",
+   "price": 5000,
+   "spd": 365,
+   "acc": 285,
+   "grip": 7.2,
+   "hp": 205,
+   "l": 49,
+   "w": 27,
+   "nose": 0.06,
+   "tail": 0.04,
+   "cab": "[.2,.78]",
+   "col": "#7aa0c8",
+   "stripe": 0,
+   "ty": "van",
+   "xt": "rack",
+   "blurb": "Nine cup holders. She does not trust any of the brakes.",
+   "slug": "soccer-mom",
+   "sw": 147,
+   "sh": 59
+  },
+  {
+   "name": "Mule",
+   "tr": "ram",
+   "price": 9000,
+   "spd": 385,
+   "acc": 305,
+   "grip": 7.3,
+   "hp": 215,
+   "l": 50,
+   "w": 26,
+   "nose": 0.14,
+   "tail": 0.08,
+   "cab": "[-.08,.38]",
+   "bed": 1,
+   "col": "#c48a2a",
+   "stripe": 0,
+   "ty": "pickup",
+   "xt": "hay",
+   "blurb": "Hauls hay. Hauls cars. Mostly hauls.",
+   "slug": "mule",
+   "sw": 150,
+   "sh": 67
+  },
+  {
+   "name": "Switchblade",
+   "tr": "drift",
+   "price": 16000,
+   "spd": 425,
+   "acc": 375,
+   "grip": 8.4,
+   "hp": 140,
+   "l": 46,
+   "w": 23,
+   "nose": 0.4,
+   "tail": 0.22,
+   "cab": "[-.42,.18]",
+   "spoiler": 1,
+   "col": "#e8e8e8",
+   "stripe": "#111",
+   "ty": "coupe",
+   "blurb": "Folds into corners like it owes them money.",
+   "slug": "switchblade",
+   "sw": 138,
+   "sh": 59
+  },
+  {
+   "name": "Hearse",
+   "tr": "blast",
+   "price": 25000,
+   "spd": 430,
+   "acc": 345,
+   "grip": 7.9,
+   "hp": 235,
+   "l": 56,
+   "w": 25,
+   "nose": 0.22,
+   "tail": 0.06,
+   "cab": "[-.3,.62]",
+   "col": "#1a1a1e",
+   "stripe": 0,
+   "ty": "sedan",
+   "xt": "hearse",
+   "blurb": "There is somebody in the back. Do not look in the back.",
+   "slug": "hearse",
+   "sw": 168,
+   "sh": 64
+  },
+  {
+   "name": "Thunder Bus",
+   "tr": "wall",
+   "price": 60000,
+   "spd": 440,
+   "acc": 350,
+   "grip": 7.8,
+   "hp": 360,
+   "l": 60,
+   "w": 30,
+   "nose": 0.05,
+   "tail": 0.03,
+   "cab": "[.55,.85]",
+   "col": "#e0b020",
+   "stripe": 0,
+   "ty": "armored",
+   "xt": "bus",
+   "blurb": "A school bus that dropped out and got huge.",
+   "slug": "thunder-bus",
+   "sw": 180,
+   "sh": 61
+  },
+  {
+   "name": "Voidrunner",
+   "tr": "turbo",
+   "price": 120000,
+   "spd": 560,
+   "acc": 470,
+   "grip": 9.7,
+   "hp": 225,
+   "l": 52,
+   "w": 25,
+   "nose": 0.52,
+   "tail": 0.24,
+   "cab": "[-.36,.08]",
+   "spoiler": 1,
+   "col": "#5b2bd8",
+   "stripe": "#2fe0ff",
+   "ty": "hyper",
+   "xt": "fins",
+   "blurb": "Nobody built it. It was just in the garage one day.",
+   "slug": "voidrunner",
+   "sw": 156,
+   "sh": 77
+  },
+  {
+   "name": "Scoop",
+   "tr": "luck",
+   "price": 3500,
+   "spd": 350,
+   "acc": 280,
+   "grip": 7.1,
+   "hp": 195,
+   "l": 48,
+   "w": 26,
+   "nose": 0.06,
+   "tail": 0.04,
+   "cab": "[.2,.75]",
+   "col": "#f4c6d8",
+   "stripe": 0,
+   "ty": "van",
+   "xt": "cone",
+   "blurb": "Plays one song. It does not know any other songs.",
+   "slug": "scoop",
+   "sw": 144,
+   "sh": 71
+  },
+  {
+   "name": "Hook",
+   "tr": "ram",
+   "price": 11000,
+   "spd": 395,
+   "acc": 315,
+   "grip": 7.4,
+   "hp": 225,
+   "l": 52,
+   "w": 27,
+   "nose": 0.12,
+   "tail": 0.06,
+   "cab": "[.05,.45]",
+   "bed": 1,
+   "col": "#ffb020",
+   "stripe": "#16181b",
+   "ty": "pickup",
+   "xt": "tow",
+   "blurb": "Tows anything. Has towed itself twice.",
+   "slug": "hook",
+   "sw": 156,
+   "sh": 60
+  },
+  {
+   "name": "Cabbie",
+   "tr": "drift",
+   "price": 6500,
+   "spd": 385,
+   "acc": 310,
+   "grip": 7.8,
+   "hp": 150,
+   "l": 48,
+   "w": 24,
+   "nose": 0.25,
+   "tail": 0.18,
+   "cab": "[-.35,.25]",
+   "col": "#ffd23f",
+   "stripe": "#16181b",
+   "ty": "sedan",
+   "xt": "taxi",
+   "blurb": "The meter is running. The meter is always running.",
+   "slug": "cabbie",
+   "sw": 144,
+   "sh": 59
+  },
+  {
+   "name": "Stretch",
+   "tr": "blast",
+   "price": 38000,
+   "spd": 440,
+   "acc": 340,
+   "grip": 8,
+   "hp": 250,
+   "l": 66,
+   "w": 26,
+   "nose": 0.2,
+   "tail": 0.1,
+   "cab": "[-.55,.5]",
+   "col": "#16181b",
+   "stripe": 0,
+   "ty": "coupe",
+   "xt": "limo",
+   "blurb": "Prom was eleven years ago. He still has the limo.",
+   "slug": "stretch",
+   "sw": 198,
+   "sh": 58
+  },
+  {
+   "name": "Dune Bug",
+   "tr": "slip",
+   "price": 14000,
+   "spd": 420,
+   "acc": 400,
+   "grip": 8.2,
+   "hp": 130,
+   "l": 42,
+   "w": 25,
+   "nose": 0.3,
+   "tail": 0.2,
+   "cab": "[-.3,.3]",
+   "col": "#ff7a1a",
+   "stripe": "#fff",
+   "ty": "hatch",
+   "xt": "cage",
+   "blurb": "Mostly roll cage. Some car.",
+   "slug": "dune-bug",
+   "sw": 126,
+   "sh": 58
+  },
+  {
+   "name": "Garbage King",
+   "tr": "wall",
+   "price": 52000,
+   "spd": 425,
+   "acc": 330,
+   "grip": 7.6,
+   "hp": 390,
+   "l": 62,
+   "w": 30,
+   "nose": 0.04,
+   "tail": 0.02,
+   "cab": "[.5,.85]",
+   "bed": 1,
+   "col": "#3f7a4a",
+   "stripe": 0,
+   "ty": "armored",
+   "xt": "bin",
+   "blurb": "Tuesday is his day. Every day is Tuesday.",
+   "slug": "garbage-king",
+   "sw": 186,
+   "sh": 71
+  },
+  {
+   "name": "Comet",
+   "tr": "fire",
+   "price": 160000,
+   "spd": 585,
+   "acc": 485,
+   "grip": 9.9,
+   "hp": 235,
+   "l": 53,
+   "w": 25,
+   "nose": 0.55,
+   "tail": 0.22,
+   "cab": "[-.35,.06]",
+   "spoiler": 1,
+   "col": "#f2f2f2",
+   "stripe": "#2f7ff0",
+   "ty": "hyper",
+   "xt": "twin",
+   "blurb": "It has been to space. It will not talk about it.",
+   "slug": "comet",
+   "sw": 159,
+   "sh": 74
+  },
+  {
+   "name": "Warhorse",
+   "tr": "blast",
+   "price": 185000,
+   "spd": 520,
+   "acc": 430,
+   "grip": 8.6,
+   "hp": 440,
+   "l": 60,
+   "w": 31,
+   "nose": 0.08,
+   "tail": 0.04,
+   "cab": "[.3,.75]",
+   "bed": 1,
+   "col": "#4a5a3a",
+   "stripe": 0,
+   "ty": "armored",
+   "xt": "plow",
+   "blurb": "A tank that took a driving course and failed it on purpose.",
+   "slug": "warhorse",
+   "sw": 180,
+   "sh": 75
+  },
+  {
+   "name": "Rocket Sled",
+   "tr": "turbo",
+   "price": 220000,
+   "spd": 630,
+   "acc": 500,
+   "grip": 9.4,
+   "hp": 210,
+   "l": 56,
+   "w": 24,
+   "nose": 0.6,
+   "tail": 0.3,
+   "cab": "[-.2,.15]",
+   "spoiler": 1,
+   "col": "#e3261b",
+   "stripe": "#ffd23f",
+   "ty": "hyper",
+   "xt": "rocket",
+   "blurb": "Steering was added later. Reluctantly.",
+   "slug": "rocket-sled",
+   "sw": 168,
+   "sh": 64
+  },
+  {
+   "name": "Phantom",
+   "tr": "slip",
+   "price": 260000,
+   "spd": 610,
+   "acc": 520,
+   "grip": 10.2,
+   "hp": 260,
+   "l": 52,
+   "w": 26,
+   "nose": 0.5,
+   "tail": 0.25,
+   "cab": "[-.4,.1]",
+   "spoiler": 1,
+   "col": "#19c7d4",
+   "stripe": "#16181b",
+   "ty": "super",
+   "xt": "fins",
+   "blurb": "Nobody has seen it park. Nobody has seen it leave.",
+   "slug": "phantom",
+   "sw": 156,
+   "sh": 76
+  },
+  {
+   "name": "Pipsqueak",
+   "tr": "drift",
+   "price": 1500,
+   "spd": 340,
+   "acc": 345,
+   "grip": 8.6,
+   "hp": 70,
+   "l": 36,
+   "w": 18,
+   "nose": 0.3,
+   "tail": 0.25,
+   "cab": [
+    -0.5,
+    0.25
+   ],
+   "col": "#2f7ff0",
+   "stripe": "#ffffff",
+   "blurb": "Small enough to park in a shopping cart.",
+   "slug": "pipsqueak",
+   "sw": 108,
+   "sh": 52
+  },
+  {
+   "name": "Hatchet",
+   "tr": "guns",
+   "price": 3000,
+   "spd": 360,
+   "acc": 320,
+   "grip": 8.2,
+   "hp": 110,
+   "l": 44,
+   "w": 23,
+   "nose": 0.3,
+   "tail": 0.25,
+   "cab": [
+    -0.5,
+    0.25
+   ],
+   "col": "#1fae5b",
+   "stripe": 0,
+   "blurb": "A school-run hatchback with a hidden mean streak.",
+   "slug": "hatchet",
+   "sw": 132,
+   "sh": 64
+  },
+  {
+   "name": "Landlord",
+   "tr": "luck",
+   "price": 5500,
+   "spd": 370,
+   "acc": 280,
+   "grip": 7.2,
+   "hp": 210,
+   "l": 57,
+   "w": 24,
+   "nose": 0.25,
+   "tail": 0.18,
+   "cab": [
+    -0.35,
+    0.25
+   ],
+   "col": "#6b4a2e",
+   "stripe": 0,
+   "blurb": "Raises the rent every lap.",
+   "slug": "landlord",
+   "sw": 171,
+   "sh": 66
+  },
+  {
+   "name": "Carpool",
+   "tr": "luck",
+   "price": 6000,
+   "spd": 370,
+   "acc": 290,
+   "grip": 7.4,
+   "hp": 190,
+   "l": 49,
+   "w": 24,
+   "nose": 0.3,
+   "tail": 0.25,
+   "cab": [
+    -0.5,
+    0.25
+   ],
+   "col": "#b8bec6",
+   "stripe": 0,
+   "blurb": "Seven seats, seven opinions, one driver.",
+   "slug": "carpool",
+   "sw": 147,
+   "sh": 66
+  },
+  {
+   "name": "Goat",
+   "tr": "ram",
+   "price": 8000,
+   "spd": 375,
+   "acc": 290,
+   "grip": 7.6,
+   "hp": 220,
+   "l": 46,
+   "w": 21,
+   "nose": 0.06,
+   "tail": 0.04,
+   "cab": [
+    0.2,
+    0.75
+   ],
+   "col": "#9aa06a",
+   "stripe": 0,
+   "blurb": "Climbs anything. Eats anything.",
+   "slug": "goat",
+   "sw": 138,
+   "sh": 61
+  },
+  {
+   "name": "Nomad",
+   "tr": "wall",
+   "price": 10000,
+   "spd": 380,
+   "acc": 285,
+   "grip": 7.1,
+   "hp": 250,
+   "l": 60,
+   "w": 29,
+   "nose": 0.06,
+   "tail": 0.04,
+   "cab": [
+    0.2,
+    0.75
+   ],
+   "col": "#e8dcc0",
+   "stripe": "#e3261b",
+   "blurb": "Lives in the arena now. Has a little stove.",
+   "slug": "nomad",
+   "sw": 180,
+   "sh": 83
+  },
+  {
+   "name": "Mullet",
+   "tr": "ram",
+   "price": 11000,
+   "spd": 400,
+   "acc": 320,
+   "grip": 7.5,
+   "hp": 230,
+   "l": 54,
+   "w": 22,
+   "nose": 0.14,
+   "tail": 0.08,
+   "cab": [
+    -0.08,
+    0.4
+   ],
+   "bed": 1,
+   "col": "#7a1424",
+   "stripe": "#ffd23f",
+   "blurb": "Business in the front. Party in the back.",
+   "slug": "mullet",
+   "sw": 162,
+   "sh": 62
+  },
+  {
+   "name": "Boulder",
+   "tr": "wall",
+   "price": 13000,
+   "spd": 390,
+   "acc": 300,
+   "grip": 7.8,
+   "hp": 260,
+   "l": 53,
+   "w": 28,
+   "nose": 0.06,
+   "tail": 0.04,
+   "cab": [
+    0.2,
+    0.75
+   ],
+   "col": "#d98a2b",
+   "stripe": 0,
+   "blurb": "Goes anywhere, slowly. Then through it.",
+   "slug": "boulder",
+   "sw": 159,
+   "sh": 78
+  },
+  {
+   "name": "Neon",
+   "tr": "drift",
+   "price": 15000,
+   "spd": 430,
+   "acc": 370,
+   "grip": 8.3,
+   "hp": 140,
+   "l": 51,
+   "w": 23,
+   "nose": 0.25,
+   "tail": 0.18,
+   "cab": [
+    -0.35,
+    0.25
+   ],
+   "spoiler": 1,
+   "col": "#ffe600",
+   "stripe": "#16181b",
+   "blurb": "More underglow than engine.",
+   "slug": "neon",
+   "sw": 153,
+   "sh": 67
+  },
+  {
+   "name": "Popup",
+   "tr": "slip",
+   "price": 16000,
+   "spd": 430,
+   "acc": 380,
+   "grip": 8.8,
+   "hp": 120,
+   "l": 45,
+   "w": 23,
+   "nose": 0.4,
+   "tail": 0.22,
+   "cab": [
+    -0.42,
+    0.18
+   ],
+   "col": "#e3261b",
+   "stripe": 0,
+   "blurb": "Blinks its headlights at you. Then wrecks you.",
+   "slug": "popup",
+   "sw": 135,
+   "sh": 65
+  },
+  {
+   "name": "Boss",
+   "tr": "luck",
+   "price": 18000,
+   "spd": 425,
+   "acc": 340,
+   "grip": 7.9,
+   "hp": 200,
+   "l": 51,
+   "w": 24,
+   "nose": 0.25,
+   "tail": 0.18,
+   "cab": [
+    -0.35,
+    0.25
+   ],
+   "col": "#141418",
+   "stripe": 0,
+   "blurb": "Never drives. Always arrives.",
+   "slug": "boss",
+   "sw": 153,
+   "sh": 67
+  },
+  {
+   "name": "Zipper",
+   "tr": "drift",
+   "price": 21000,
+   "spd": 445,
+   "acc": 400,
+   "grip": 9.0,
+   "hp": 125,
+   "l": 43,
+   "w": 23,
+   "nose": 0.4,
+   "tail": 0.22,
+   "cab": [
+    -0.42,
+    0.18
+   ],
+   "col": "#ff7a1a",
+   "stripe": "#16181b",
+   "blurb": "Top down, foot down.",
+   "slug": "zipper",
+   "sw": 129,
+   "sh": 64
+  },
+  {
+   "name": "Wedge",
+   "tr": "slip",
+   "price": 22000,
+   "spd": 445,
+   "acc": 380,
+   "grip": 8.5,
+   "hp": 150,
+   "l": 46,
+   "w": 23,
+   "nose": 0.4,
+   "tail": 0.22,
+   "cab": [
+    -0.42,
+    0.18
+   ],
+   "col": "#c8102e",
+   "stripe": 0,
+   "blurb": "Shaped like the thing you hold a door open with.",
+   "slug": "wedge",
+   "sw": 138,
+   "sh": 65
+  },
+  {
+   "name": "Stallion",
+   "tr": "turbo",
+   "price": 24000,
+   "spd": 450,
+   "acc": 370,
+   "grip": 7.9,
+   "hp": 190,
+   "l": 54,
+   "w": 23,
+   "nose": 0.2,
+   "tail": 0.15,
+   "cab": [
+    -0.45,
+    0.05
+   ],
+   "col": "#1e4fa0",
+   "stripe": "#ffffff",
+   "blurb": "Big V8, no brakes worth mentioning.",
+   "slug": "stallion",
+   "sw": 162,
+   "sh": 64
+  },
+  {
+   "name": "Pest Control",
+   "tr": "blast",
+   "price": 28000,
+   "spd": 455,
+   "acc": 380,
+   "grip": 8.2,
+   "hp": 180,
+   "l": 54,
+   "w": 25,
+   "nose": 0.4,
+   "tail": 0.22,
+   "cab": [
+    -0.42,
+    0.18
+   ],
+   "spoiler": 1,
+   "col": "#2b2b2b",
+   "stripe": 0,
+   "blurb": "Your car has bugs. It is here to help.",
+   "slug": "pest-control",
+   "sw": 162,
+   "sh": 70
+  },
+  {
+   "name": "Jukebox",
+   "tr": "slip",
+   "price": 32000,
+   "spd": 455,
+   "acc": 360,
+   "grip": 8.4,
+   "hp": 175,
+   "l": 52,
+   "w": 23,
+   "nose": 0.4,
+   "tail": 0.22,
+   "cab": [
+    -0.42,
+    0.18
+   ],
+   "spoiler": 1,
+   "col": "#5ec9c0",
+   "stripe": "#ffffff",
+   "blurb": "Plays the oldies. Loudly.",
+   "slug": "jukebox",
+   "sw": 156,
+   "sh": 64
+  },
+  {
+   "name": "Rooster",
+   "tr": "fire",
+   "price": 35000,
+   "spd": 470,
+   "acc": 410,
+   "grip": 8.9,
+   "hp": 170,
+   "l": 54,
+   "w": 25,
+   "nose": 0.4,
+   "tail": 0.22,
+   "cab": [
+    -0.42,
+    0.18
+   ],
+   "spoiler": 1,
+   "col": "#f4f4f4",
+   "stripe": "#e3261b",
+   "blurb": "Twin turbos. Crows at sunrise.",
+   "slug": "rooster",
+   "sw": 162,
+   "sh": 70
+  },
+  {
+   "name": "Deadlift",
+   "tr": "wall",
+   "price": 48000,
+   "spd": 420,
+   "acc": 320,
+   "grip": 7.2,
+   "hp": 380,
+   "l": 61,
+   "w": 25,
+   "nose": 0.14,
+   "tail": 0.08,
+   "cab": [
+    -0.08,
+    0.4
+   ],
+   "bed": 1,
+   "col": "#2f5aa8",
+   "stripe": 0,
+   "blurb": "Hauls steel. Now it throws it.",
+   "slug": "deadlift",
+   "sw": 183,
+   "sh": 70
+  },
+  {
+   "name": "Wrecker",
+   "tr": "ram",
+   "price": 55000,
+   "spd": 425,
+   "acc": 325,
+   "grip": 7.3,
+   "hp": 400,
+   "l": 65,
+   "w": 25,
+   "nose": 0.14,
+   "tail": 0.08,
+   "cab": [
+    -0.08,
+    0.4
+   ],
+   "col": "#ffb020",
+   "stripe": "#16181b",
+   "blurb": "Your car is being repossessed. Right now.",
+   "slug": "wrecker",
+   "sw": 195,
+   "sh": 71
+  },
+  {
+   "name": "Scalpel",
+   "tr": "guns",
+   "price": 65000,
+   "spd": 500,
+   "acc": 440,
+   "grip": 9.3,
+   "hp": 180,
+   "l": 51,
+   "w": 25,
+   "nose": 0.5,
+   "tail": 0.25,
+   "cab": [
+    -0.4,
+    0.1
+   ],
+   "col": "#ffd23f",
+   "stripe": "#16181b",
+   "blurb": "Light, precise and cuts clean through traffic.",
+   "slug": "scalpel",
+   "sw": 153,
+   "sh": 69
+  },
+  {
+   "name": "Guillotine",
+   "tr": "slip",
+   "price": 80000,
+   "spd": 515,
+   "acc": 445,
+   "grip": 9.2,
+   "hp": 190,
+   "l": 51,
+   "w": 23,
+   "nose": 0.5,
+   "tail": 0.25,
+   "cab": [
+    -0.4,
+    0.1
+   ],
+   "col": "#e8e8e8",
+   "stripe": "#e3261b",
+   "blurb": "A seventies wedge with an edge.",
+   "slug": "guillotine",
+   "sw": 153,
+   "sh": 65
+  },
+  {
+   "name": "Stopwatch",
+   "tr": "turbo",
+   "price": 140000,
+   "spd": 575,
+   "acc": 480,
+   "grip": 10.0,
+   "hp": 200,
+   "l": 47,
+   "w": 23,
+   "nose": 0.5,
+   "tail": 0.25,
+   "cab": [
+    -0.4,
+    0.1
+   ],
+   "col": "#16181b",
+   "stripe": 0,
+   "blurb": "Built for twenty-four hours. Needs about twenty-four seconds.",
+   "slug": "stopwatch",
+   "sw": 141,
+   "sh": 65
+  },
+  {
+   "name": "Vault",
+   "tr": "blast",
+   "price": 200000,
+   "spd": 500,
+   "acc": 400,
+   "grip": 8.4,
+   "hp": 480,
+   "l": 73,
+   "w": 34,
+   "nose": 0.05,
+   "tail": 0.03,
+   "cab": [
+    0.5,
+    0.85
+   ],
+   "col": "#56664a",
+   "stripe": "#ffd23f",
+   "blurb": "Armoured cash truck. The cash is gone. The armour is not.",
+   "slug": "vault",
+   "sw": 219,
+   "sh": 94
+  }
+ ],
+ "tracks": [
+  {
+   "name": "Dust Bowl",
+   "th": "desert",
+   "rail": 1,
+   "hw": 115,
+   "sh": 55,
+   "laps": 3,
+   "pts": [
+    [
+     400,
+     500
+    ],
+    [
+     1300,
+     350
+    ],
+    [
+     2200,
+     500
+    ],
+    [
+     2400,
+     950
+    ],
+    [
+     2100,
+     1400
+    ],
+    [
+     1300,
+     1300
+    ],
+    [
+     700,
+     1500
+    ],
+    [
+     350,
+     1100
+    ]
+   ]
+  },
+  {
+   "name": "Crossfire",
+   "th": "city",
+   "hw": 105,
+   "sh": 45,
+   "laps": 3,
+   "pts": [
+    [
+     600,
+     450
+    ],
+    [
+     1100,
+     500
+    ],
+    [
+     1500,
+     950
+    ],
+    [
+     1900,
+     1400
+    ],
+    [
+     2400,
+     1450
+    ],
+    [
+     2650,
+     950
+    ],
+    [
+     2400,
+     450
+    ],
+    [
+     1900,
+     500
+    ],
+    [
+     1500,
+     950
+    ],
+    [
+     1100,
+     1400
+    ],
+    [
+     600,
+     1450
+    ],
+    [
+     350,
+     950
+    ]
+   ]
+  },
+  {
+   "name": "Frostbite",
+   "th": "snow",
+   "hw": 110,
+   "sh": 50,
+   "laps": 3,
+   "grip": 0.8,
+   "pts": [
+    [
+     400,
+     450
+    ],
+    [
+     1000,
+     320
+    ],
+    [
+     1500,
+     620
+    ],
+    [
+     2000,
+     340
+    ],
+    [
+     2500,
+     480
+    ],
+    [
+     2650,
+     1050
+    ],
+    [
+     2250,
+     1500
+    ],
+    [
+     1700,
+     1180
+    ],
+    [
+     1200,
+     1560
+    ],
+    [
+     600,
+     1480
+    ],
+    [
+     320,
+     980
+    ]
+   ]
+  },
+  {
+   "name": "Refinery Row",
+   "th": "night",
+   "rail": 1,
+   "hw": 100,
+   "sh": 45,
+   "laps": 3,
+   "barrels": 1,
+   "pts": [
+    [
+     350,
+     380
+    ],
+    [
+     1300,
+     300
+    ],
+    [
+     1650,
+     640
+    ],
+    [
+     2450,
+     560
+    ],
+    [
+     2680,
+     1000
+    ],
+    [
+     2350,
+     1420
+    ],
+    [
+     1550,
+     1260
+    ],
+    [
+     1300,
+     1650
+    ],
+    [
+     520,
+     1620
+    ],
+    [
+     300,
+     1000
+    ]
+   ]
+  },
+  {
+   "name": "Hell's Highway",
+   "th": "lava",
+   "hw": 105,
+   "sh": 40,
+   "laps": 3,
+   "barrels": 1,
+   "pts": [
+    [
+     320,
+     900
+    ],
+    [
+     700,
+     380
+    ],
+    [
+     1500,
+     320
+    ],
+    [
+     1900,
+     720
+    ],
+    [
+     2500,
+     430
+    ],
+    [
+     2780,
+     1000
+    ],
+    [
+     2420,
+     1560
+    ],
+    [
+     1700,
+     1340
+    ],
+    [
+     1100,
+     1660
+    ],
+    [
+     520,
+     1500
+    ]
+   ]
+  },
+  {
+   "name": "The Pit",
+   "th": "pit",
+   "arena": 1,
+   "hw": 560,
+   "sh": 0,
+   "laps": 0
+  },
+  {
+   "name": "Interstate 99",
+   "th": "desert",
+   "hw": 150,
+   "sh": 40,
+   "laps": 0,
+   "pts": [
+    [
+     600,
+     500
+    ],
+    [
+     2000,
+     420
+    ],
+    [
+     3600,
+     500
+    ],
+    [
+     5200,
+     420
+    ],
+    [
+     5600,
+     800
+    ],
+    [
+     5200,
+     1180
+    ],
+    [
+     3600,
+     1100
+    ],
+    [
+     2000,
+     1180
+    ],
+    [
+     600,
+     1100
+    ],
+    [
+     250,
+     800
+    ]
+   ]
+  },
+  {
+   "name": "Bone Yard",
+   "th": "waste",
+   "hw": 110,
+   "sh": 50,
+   "laps": 3,
+   "barrels": 1,
+   "pts": [
+    [
+     400,
+     600
+    ],
+    [
+     1000,
+     300
+    ],
+    [
+     1700,
+     420
+    ],
+    [
+     2300,
+     300
+    ],
+    [
+     2700,
+     700
+    ],
+    [
+     2500,
+     1200
+    ],
+    [
+     1900,
+     1050
+    ],
+    [
+     1500,
+     1500
+    ],
+    [
+     900,
+     1550
+    ],
+    [
+     450,
+     1200
+    ]
+   ]
+  },
+  {
+   "name": "Rust Canyon",
+   "th": "waste",
+   "rail": 1,
+   "hw": 105,
+   "sh": 45,
+   "laps": 3,
+   "pts": [
+    [
+     350,
+     400
+    ],
+    [
+     900,
+     350
+    ],
+    [
+     1300,
+     700
+    ],
+    [
+     1700,
+     350
+    ],
+    [
+     2400,
+     400
+    ],
+    [
+     2650,
+     900
+    ],
+    [
+     2300,
+     1450
+    ],
+    [
+     1600,
+     1550
+    ],
+    [
+     1000,
+     1250
+    ],
+    [
+     450,
+     1500
+    ],
+    [
+     250,
+     950
+    ]
+   ]
+  },
+  {
+   "name": "Mad Mesa",
+   "th": "waste",
+   "hw": 110,
+   "sh": 45,
+   "laps": 3,
+   "barrels": 1,
+   "pts": [
+    [
+     500,
+     350
+    ],
+    [
+     1500,
+     300
+    ],
+    [
+     2500,
+     450
+    ],
+    [
+     2700,
+     1000
+    ],
+    [
+     2200,
+     1150
+    ],
+    [
+     2550,
+     1550
+    ],
+    [
+     1500,
+     1600
+    ],
+    [
+     1200,
+     1150
+    ],
+    [
+     800,
+     1550
+    ],
+    [
+     300,
+     1200
+    ],
+    [
+     400,
+     750
+    ]
+   ]
+  },
+  {
+   "name": "Glacier Run",
+   "th": "ice",
+   "hw": 110,
+   "sh": 50,
+   "laps": 3,
+   "grip": 0.8,
+   "pts": [
+    [
+     400,
+     500
+    ],
+    [
+     1100,
+     300
+    ],
+    [
+     1800,
+     500
+    ],
+    [
+     2500,
+     300
+    ],
+    [
+     2750,
+     800
+    ],
+    [
+     2300,
+     1100
+    ],
+    [
+     2700,
+     1500
+    ],
+    [
+     1800,
+     1600
+    ],
+    [
+     1100,
+     1300
+    ],
+    [
+     400,
+     1500
+    ],
+    [
+     250,
+     1000
+    ]
+   ]
+  },
+  {
+   "name": "Avalanche Pass",
+   "th": "ice",
+   "hw": 105,
+   "sh": 50,
+   "laps": 3,
+   "grip": 0.78,
+   "pts": [
+    [
+     300,
+     800
+    ],
+    [
+     700,
+     300
+    ],
+    [
+     1400,
+     500
+    ],
+    [
+     2000,
+     250
+    ],
+    [
+     2600,
+     600
+    ],
+    [
+     2400,
+     1100
+    ],
+    [
+     2800,
+     1500
+    ],
+    [
+     2000,
+     1650
+    ],
+    [
+     1400,
+     1200
+    ],
+    [
+     800,
+     1650
+    ],
+    [
+     350,
+     1300
+    ]
+   ]
+  },
+  {
+   "name": "Neon Loop",
+   "th": "scifi",
+   "hw": 110,
+   "sh": 40,
+   "laps": 2,
+   "pts": [
+    [
+     500,
+     400
+    ],
+    [
+     2400,
+     400
+    ],
+    [
+     2700,
+     700
+    ],
+    [
+     2400,
+     1000
+    ],
+    [
+     1200,
+     1000
+    ],
+    [
+     900,
+     1300
+    ],
+    [
+     1200,
+     1600
+    ],
+    [
+     2400,
+     1600
+    ],
+    [
+     2700,
+     1900
+    ],
+    [
+     2400,
+     2200
+    ],
+    [
+     500,
+     2200
+    ],
+    [
+     250,
+     1300
+    ]
+   ]
+  },
+  {
+   "name": "Orbital Ring",
+   "th": "scifi",
+   "hw": 115,
+   "sh": 40,
+   "laps": 3,
+   "pts": [
+    [
+     1500,
+     250
+    ],
+    [
+     2300,
+     450
+    ],
+    [
+     2750,
+     1100
+    ],
+    [
+     2300,
+     1750
+    ],
+    [
+     1500,
+     1950
+    ],
+    [
+     700,
+     1750
+    ],
+    [
+     250,
+     1100
+    ],
+    [
+     700,
+     450
+    ]
+   ]
+  },
+  {
+   "name": "Grid Runner",
+   "th": "scifi",
+   "hw": 105,
+   "sh": 40,
+   "laps": 2,
+   "barrels": 1,
+   "pts": [
+    [
+     300,
+     300
+    ],
+    [
+     1200,
+     300
+    ],
+    [
+     1200,
+     700
+    ],
+    [
+     2100,
+     700
+    ],
+    [
+     2100,
+     300
+    ],
+    [
+     2900,
+     300
+    ],
+    [
+     2900,
+     1700
+    ],
+    [
+     2100,
+     1700
+    ],
+    [
+     2100,
+     1300
+    ],
+    [
+     1200,
+     1300
+    ],
+    [
+     1200,
+     1700
+    ],
+    [
+     300,
+     1700
+    ]
+   ]
+  },
+  {
+   "name": "Brimstone Bend",
+   "th": "lava",
+   "hw": 105,
+   "sh": 40,
+   "laps": 3,
+   "barrels": 1,
+   "pts": [
+    [
+     400,
+     400
+    ],
+    [
+     1200,
+     250
+    ],
+    [
+     1700,
+     700
+    ],
+    [
+     2300,
+     300
+    ],
+    [
+     2800,
+     700
+    ],
+    [
+     2500,
+     1300
+    ],
+    [
+     2800,
+     1700
+    ],
+    [
+     1900,
+     1750
+    ],
+    [
+     1500,
+     1250
+    ],
+    [
+     1000,
+     1700
+    ],
+    [
+     350,
+     1400
+    ]
+   ]
+  },
+  {
+   "name": "Soul Furnace",
+   "th": "lava",
+   "rail": 1,
+   "hw": 105,
+   "sh": 40,
+   "laps": 3,
+   "pts": [
+    [
+     300,
+     1000
+    ],
+    [
+     600,
+     400
+    ],
+    [
+     1300,
+     300
+    ],
+    [
+     1600,
+     800
+    ],
+    [
+     2000,
+     300
+    ],
+    [
+     2700,
+     500
+    ],
+    [
+     2700,
+     1200
+    ],
+    [
+     2200,
+     1600
+    ],
+    [
+     1500,
+     1300
+    ],
+    [
+     900,
+     1700
+    ],
+    [
+     400,
+     1500
+    ]
+   ]
+  },
+  {
+   "name": "Event Horizon",
+   "th": "void",
+   "hw": 110,
+   "sh": 40,
+   "laps": 2,
+   "pts": [
+    [
+     1500,
+     200
+    ],
+    [
+     2500,
+     500
+    ],
+    [
+     2900,
+     1200
+    ],
+    [
+     2500,
+     1900
+    ],
+    [
+     1500,
+     2200
+    ],
+    [
+     900,
+     1700
+    ],
+    [
+     1500,
+     1200
+    ],
+    [
+     2000,
+     1300
+    ],
+    [
+     1800,
+     800
+    ],
+    [
+     1100,
+     700
+    ],
+    [
+     500,
+     1100
+    ],
+    [
+     600,
+     500
+    ]
+   ]
+  },
+  {
+   "name": "Star Forge",
+   "th": "void",
+   "hw": 105,
+   "sh": 40,
+   "laps": 3,
+   "barrels": 1,
+   "pts": [
+    [
+     300,
+     300
+    ],
+    [
+     1100,
+     500
+    ],
+    [
+     1800,
+     250
+    ],
+    [
+     2700,
+     450
+    ],
+    [
+     2500,
+     1000
+    ],
+    [
+     2900,
+     1500
+    ],
+    [
+     2100,
+     1800
+    ],
+    [
+     1400,
+     1450
+    ],
+    [
+     700,
+     1800
+    ],
+    [
+     250,
+     1300
+    ],
+    [
+     600,
+     850
+    ]
+   ]
+  },
+  {
+   "name": "Nebula Drift",
+   "th": "void",
+   "hw": 110,
+   "sh": 40,
+   "laps": 3,
+   "grip": 0.9,
+   "pts": [
+    [
+     400,
+     700
+    ],
+    [
+     900,
+     250
+    ],
+    [
+     1700,
+     450
+    ],
+    [
+     2400,
+     250
+    ],
+    [
+     2850,
+     800
+    ],
+    [
+     2400,
+     1300
+    ],
+    [
+     1800,
+     1100
+    ],
+    [
+     1300,
+     1600
+    ],
+    [
+     600,
+     1700
+    ],
+    [
+     250,
+     1200
+    ]
+   ]
+  },
+  {
+   "name": "Fury Road",
+   "th": "waste",
+   "hw": 150,
+   "sh": 40,
+   "laps": 0,
+   "pts": [
+    [
+     600,
+     500
+    ],
+    [
+     2000,
+     420
+    ],
+    [
+     3600,
+     500
+    ],
+    [
+     5200,
+     420
+    ],
+    [
+     5600,
+     800
+    ],
+    [
+     5200,
+     1180
+    ],
+    [
+     3600,
+     1100
+    ],
+    [
+     2000,
+     1180
+    ],
+    [
+     600,
+     1100
+    ],
+    [
+     250,
+     800
+    ]
+   ]
+  },
+  {
+   "name": "Junk Bowl",
+   "th": "waste",
+   "arena": 1,
+   "hw": 600,
+   "sh": 0,
+   "laps": 0
+  },
+  {
+   "name": "Frozen Lake",
+   "th": "ice",
+   "arena": 1,
+   "hw": 620,
+   "sh": 0,
+   "laps": 0,
+   "grip": 0.75
+  },
+  {
+   "name": "Neon Dome",
+   "th": "scifi",
+   "arena": 1,
+   "hw": 620,
+   "sh": 0,
+   "laps": 0
+  },
+  {
+   "name": "Fire Pit",
+   "th": "lava",
+   "arena": 1,
+   "hw": 620,
+   "sh": 0,
+   "laps": 0
+  },
+  {
+   "name": "Void Ring",
+   "th": "void",
+   "arena": 1,
+   "hw": 640,
+   "sh": 0,
+   "laps": 0
+  }
+ ],
+ "themes": {
+  "desert": {
+   "bg": "#c9a468",
+   "spk": [
+    "#b48c52",
+    "#dcbc82",
+    "#a67f48"
+   ],
+   "sh": "#ad8856",
+   "road": "#6d665c",
+   "line": "#efe6cf",
+   "wall": "#e9e2d2",
+   "deco": [
+    "cactus",
+    "rock",
+    "rock"
+   ],
+   "rock": "#96724a"
+  },
+  "city": {
+   "amb": "#b4bac8",
+   "bg": "#4b5157",
+   "spk": [
+    "#3f454a",
+    "#5a6066"
+   ],
+   "sh": "#3a3f44",
+   "road": "#2b2e32",
+   "line": "#f2c230",
+   "wall": "#f2c230",
+   "deco": [
+    "bldg"
+   ],
+   "rock": "#666"
+  },
+  "snow": {
+   "bg": "#e3ecf1",
+   "spk": [
+    "#f6fafc",
+    "#cfdbe2"
+   ],
+   "sh": "#c3d1d9",
+   "road": "#77828c",
+   "line": "#ffffff",
+   "wall": "#e3261b",
+   "deco": [
+    "pine",
+    "pine",
+    "rock"
+   ],
+   "rock": "#9aa7b0"
+  },
+  "night": {
+   "amb": "#58628a",
+   "bg": "#27352c",
+   "spk": [
+    "#1f2b24",
+    "#31423a"
+   ],
+   "sh": "#3c3b30",
+   "road": "#34373b",
+   "line": "#ff9a2e",
+   "wall": "#ff9a2e",
+   "deco": [
+    "tree",
+    "tree",
+    "rock"
+   ],
+   "rock": "#55584f"
+  },
+  "lava": {
+   "amb": "#7a5a55",
+   "bg": "#3b1a13",
+   "spk": [
+    "#52241a",
+    "#2a110c",
+    "#7a2a12"
+   ],
+   "sh": "#55271b",
+   "road": "#2a2422",
+   "line": "#ff7a2a",
+   "wall": "#ffb020",
+   "deco": [
+    "lava",
+    "rock",
+    "rock"
+   ],
+   "rock": "#5e2c20"
+  },
+  "pit": {
+   "amb": "#5e6072",
+   "bg": "#1d1a18",
+   "spk": [
+    "#26221f",
+    "#15130f"
+   ],
+   "sh": "#6b5338",
+   "road": "#7a6042",
+   "line": "#fff",
+   "wall": "#e9e2d2",
+   "deco": [],
+   "rock": "#444"
+  },
+  "waste": {
+   "amb": "#c9a27a",
+   "bg": "#8a6a45",
+   "spk": [
+    "#7a5a38",
+    "#a07a50",
+    "#5e4630"
+   ],
+   "sh": "#6e5236",
+   "road": "#4e463e",
+   "line": "#d8c8a0",
+   "wall": "#c45a1a",
+   "deco": [
+    "wreck",
+    "rock",
+    "skull",
+    "tires",
+    "rock"
+   ],
+   "rock": "#6a4c30",
+   "kerb": [
+    "#d8c8a0",
+    "#b04a1a"
+   ]
+  },
+  "ice": {
+   "amb": "#a8c8e0",
+   "bg": "#cfe4f0",
+   "spk": [
+    "#e8f4fa",
+    "#b4d4e6",
+    "#ffffff"
+   ],
+   "sh": "#a9c8da",
+   "road": "#7f9db2",
+   "line": "#ffffff",
+   "wall": "#2f7ff0",
+   "deco": [
+    "pine",
+    "iceb",
+    "iceb",
+    "pine",
+    "rock"
+   ],
+   "rock": "#8aa4b4",
+   "kerb": [
+    "#ffffff",
+    "#2f7ff0"
+   ]
+  },
+  "scifi": {
+   "amb": "#6a7aa8",
+   "bg": "#0f1424",
+   "spk": [
+    "#141c34",
+    "#0a0f1c",
+    "#1c2848"
+   ],
+   "sh": "#1a2238",
+   "road": "#1c2030",
+   "line": "#2fd0ff",
+   "wall": "#2fd0ff",
+   "deco": [
+    "pylon",
+    "tower",
+    "tower",
+    "pylon"
+   ],
+   "rock": "#334",
+   "kerb": [
+    "#2fd0ff",
+    "#ff2fd0"
+   ],
+   "grid": "#2fd0ff"
+  },
+  "void": {
+   "amb": "#7a6aa8",
+   "bg": "#07040f",
+   "spk": [
+    "#140a28",
+    "#0c0618",
+    "#1c1038"
+   ],
+   "sh": "#140c28",
+   "road": "#1a1030",
+   "line": "#c084ff",
+   "wall": "#c084ff",
+   "deco": [
+    "crystal",
+    "crystal",
+    "planet"
+   ],
+   "rock": "#2a1a48",
+   "kerb": [
+    "#c084ff",
+    "#2fd0ff"
+   ],
+   "stars": 1
+  }
+ },
+ "atlas": {
+  "tentRL": [
+   0,
+   0,
+   128,
+   128
+  ],
+  "tentBL": [
+   130,
+   0,
+   128,
+   128
+  ],
+  "x0": [
+   260,
+   0,
+   128,
+   128
+  ],
+  "tribF": [
+   390,
+   0,
+   224,
+   112
+  ],
+  "scorch": [
+   616,
+   0,
+   112,
+   112
+  ],
+  "treeL": [
+   730,
+   0,
+   107,
+   106
+  ],
+  "x8": [
+   839,
+   0,
+   99,
+   101
+  ],
+  "x1": [
+   0,
+   130,
+   101,
+   100
+  ],
+  "x7": [
+   103,
+   130,
+   95,
+   96
+  ],
+  "smk": [
+   200,
+   130,
+   96,
+   96
+  ],
+  "smkd": [
+   298,
+   130,
+   96,
+   96
+  ],
+  "x6": [
+   396,
+   130,
+   92,
+   93
+  ],
+  "x5": [
+   490,
+   130,
+   89,
+   89
+  ],
+  "x4": [
+   581,
+   130,
+   80,
+   83
+  ],
+  "tentR": [
+   663,
+   130,
+   79,
+   79
+  ],
+  "tentB": [
+   744,
+   130,
+   79,
+   79
+  ],
+  "tribR": [
+   0,
+   232,
+   224,
+   72
+  ],
+  "tribS": [
+   226,
+   232,
+   224,
+   72
+  ],
+  "muz": [
+   452,
+   232,
+   72,
+   72
+  ],
+  "spark": [
+   526,
+   232,
+   72,
+   72
+  ],
+  "treeS": [
+   600,
+   232,
+   70,
+   70
+  ],
+  "x3": [
+   672,
+   232,
+   61,
+   68
+  ],
+  "muz2": [
+   735,
+   232,
+   64,
+   64
+  ],
+  "dust": [
+   801,
+   232,
+   64,
+   64
+  ],
+  "x2": [
+   867,
+   232,
+   55,
+   61
+  ],
+  "lights": [
+   0,
+   306,
+   120,
+   48
+  ],
+  "trace": [
+   122,
+   306,
+   48,
+   48
+  ],
+  "rock1": [
+   172,
+   306,
+   53,
+   43
+  ],
+  "tiresR": [
+   227,
+   306,
+   42,
+   42
+  ],
+  "tiresW": [
+   271,
+   306,
+   42,
+   42
+  ],
+  "rock2": [
+   315,
+   306,
+   44,
+   41
+  ],
+  "rock3": [
+   361,
+   306,
+   52,
+   40
+  ],
+  "hole": [
+   415,
+   306,
+   40,
+   40
+  ],
+  "barR": [
+   457,
+   306,
+   126,
+   37
+  ],
+  "barW": [
+   585,
+   306,
+   126,
+   37
+  ]
+ },
+ "px": 3.0
+}

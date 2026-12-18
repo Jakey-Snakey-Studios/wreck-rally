@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<gameList>
+  <game>
+    <path>./Wreck Rally.sh</path>
+    <name>Wreck Rally</name>
+    <desc>Top-down combat racing. Race them, ram them, bolt a machine gun to your minivan. Six cars, four tracks, drift boosts and turbo.</desc>
+    <image>./images/wreck-rally-image.png</image>
+    <marquee>./images/wreck-rally-marquee.png</marquee>
+    <developer>Jakey Snakey Studios</developer>
+    <publisher>Jakey Snakey Studios</publisher>
+    <genre>Racing</genre>
+    <releasedate>20261218T000000</releasedate>
+  </game>
+</gameList>

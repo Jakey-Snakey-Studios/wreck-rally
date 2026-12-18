@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/sting.ogg-b846acf71204a81c0b4a2c207ca1eecc.oggstr"
+
+[deps]
+
+source_file="res://assets/sfx/sting.ogg"
+dest_files=[ "res://.import/sting.ogg-b846acf71204a81c0b4a2c207ca1eecc.oggstr" ]
+
+[params]
+
+loop=true
+loop_offset=0

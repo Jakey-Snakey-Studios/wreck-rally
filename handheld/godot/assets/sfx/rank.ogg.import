@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/rank.ogg-4a90ebffb154a225e238ace21de38fb0.oggstr"
+
+[deps]
+
+source_file="res://assets/sfx/rank.ogg"
+dest_files=[ "res://.import/rank.ogg-4a90ebffb154a225e238ace21de38fb0.oggstr" ]
+
+[params]
+
+loop=true
+loop_offset=0

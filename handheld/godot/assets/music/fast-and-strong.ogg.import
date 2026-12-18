@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/fast-and-strong.ogg-cbb1a6c73daf568ca2fe94b52380e330.oggstr"
+
+[deps]
+
+source_file="res://assets/music/fast-and-strong.ogg"
+dest_files=[ "res://.import/fast-and-strong.ogg-cbb1a6c73daf568ca2fe94b52380e330.oggstr" ]
+
+[params]
+
+loop=true
+loop_offset=0

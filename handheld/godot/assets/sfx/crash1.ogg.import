@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/crash1.ogg-2486eb7c5e3d9d6dfb50c7ad0ae23481.oggstr"
+
+[deps]
+
+source_file="res://assets/sfx/crash1.ogg"
+dest_files=[ "res://.import/crash1.ogg-2486eb7c5e3d9d6dfb50c7ad0ae23481.oggstr" ]
+
+[params]
+
+loop=true
+loop_offset=0

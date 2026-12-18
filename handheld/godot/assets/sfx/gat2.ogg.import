@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/gat2.ogg-c96f7314bcdcd60a47a487a62627951b.oggstr"
+
+[deps]
+
+source_file="res://assets/sfx/gat2.ogg"
+dest_files=[ "res://.import/gat2.ogg-c96f7314bcdcd60a47a487a62627951b.oggstr" ]
+
+[params]
+
+loop=true
+loop_offset=0

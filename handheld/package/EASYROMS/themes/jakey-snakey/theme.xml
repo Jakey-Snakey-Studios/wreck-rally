@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Jakey Snakey Studios theme for ArkOS EmulationStation (fcamod), 640x480.
+     Neon on near-black, from the studio's Game Showcase. One file serves every system:
+     ./art/<system>.png when we have it, the system name in Monoton when we don't. -->
+<theme>
+  <formatVersion>7</formatVersion>
+
+  <view name="screen">
+    <controllerActivity name="controllerActivity">
+      <pos>0.83 0.025</pos>
+      <size>0.085 0.025</size>
+      <horizontalAlignment>right</horizontalAlignment>
+      <color>FFFFFF60</color>
+      <activityColor>3FD0FFFF</activityColor>
+      <hotkeyColor>FFA62BFF</hotkeyColor>
+    </controllerActivity>
+  </view>
+
+  <view name="menu">
+    <menuText name="menutitle">
+      <fontPath>./assets/sora-bold.ttf</fontPath>
+      <fontSize>0.045</fontSize>
+      <color>FFFFFF</color>
+    </menuText>
+    <menuText name="menufooter">
+      <fontPath>./assets/sora.ttf</fontPath>
+      <fontSize>0.024</fontSize>
+      <color>8A97AD</color>
+    </menuText>
+    <menuText name="menutext">
+      <fontPath>./assets/sora.ttf</fontPath>
+      <fontSize>0.038</fontSize>
+      <color>C8D4E6</color>
+      <selectorColor>3FD0FF</selectorColor>
+      <selectorColorEnd>1A8FCF</selectorColorEnd>
+      <selectedColor>05060A</selectedColor>
+      <separatorColor>1C2433</separatorColor>
+    </menuText>
+    <menuTextSmall name="menutextsmall">
+      <fontPath>./assets/sora.ttf</fontPath>
+      <fontSize>0.024</fontSize>
+      <color>8A97AD</color>
+    </menuTextSmall>
+    <menuBackground name="menubg">
+      <color>0A0D14F2</color>
+      <cornerSize>16 16</cornerSize>
+      <path>./assets/frame.png</path>
+    </menuBackground>
+  </view>
+
+  <view name="system">
+    <image name="staticBackground" extra="true">
+      <pos>0 0</pos>
+      <size>1 1</size>
+      <path>./assets/bg.png</path>
+      <zIndex>0</zIndex>
+    </image>
+    <text name="studio" extra="true">
+      <text>JAKEY SNAKEY STUDIOS</text>
+      <pos>0.035 0.012</pos>
+      <size>0.7 0.075</size>
+      <fontPath>./assets/sora-bold.ttf</fontPath>
+      <fontSize>0.034</fontSize>
+      <color>E9F2FF</color>
+      <zIndex>2</zIndex>
+    </text>
+    <carousel name="systemcarousel">
+      <type>horizontal</type>
+      <pos>0 0.28</pos>
+      <size>1 0.38</size>
+      <color>00000000</color>
+      <logoScale>1.15</logoScale>
+      <logoSize>0.62 0.3</logoSize>
+      <maxLogoCount>3</maxLogoCount>
+      <zIndex>3</zIndex>
+    </carousel>
+    <image name="logo">
+      <path>./art/${system.theme}.png</path>
+    </image>
+    <text name="logoText">
+      <fontPath>./assets/monoton.ttf</fontPath>
+      <fontSize>0.09</fontSize>
+      <color>FFFFFF</color>
+      <glowColor>3FD0FF90</glowColor>
+      <glowSize>3</glowSize>
+    </text>
+    <text name="systemInfo">
+      <pos>0 0.7</pos>
+      <size>1 0.07</size>
+      <backgroundColor>00000000</backgroundColor>
+      <color>8A97AD</color>
+      <fontPath>./assets/sora.ttf</fontPath>
+      <fontSize>0.035</fontSize>
+      <alignment>center</alignment>
+    </text>
+  </view>
+
+  <view name="basic, detailed, grid">
+    <image name="background" extra="true">
+      <pos>0 0</pos>
+      <size>1 1</size>
+      <path>./assets/gamelist.png</path>
+      <zIndex>0</zIndex>
+    </image>
+    <text name="system_name" extra="true">
+      <text>${system.fullName}</text>
+      <pos>0.035 0.012</pos>
+      <size>0.9 0.075</size>
+      <fontPath>./assets/sora-bold.ttf</fontPath>
+      <fontSize>0.04</fontSize>
+      <color>E9F2FF</color>
+      <zIndex>2</zIndex>
+    </text>
+    <image name="logo">
+      <visible>false</visible>
+    </image>
+  </view>
+
+  <view name="basic, detailed">
+    <textlist name="gamelist">
+      <pos>0.035 0.14</pos>
+      <size>0.5 0.8</size>
+      <fontPath>./assets/sora.ttf</fontPath>
+      <fontSize>0.04</fontSize>
+      <alignment>left</alignment>
+      <horizontalMargin>0.015</horizontalMargin>
+      <lineSpacing>1.7</lineSpacing>
+      <primaryColor>E9F2FF</primaryColor>
+      <secondaryColor>8A97AD</secondaryColor>
+      <selectorColor>3FD0FF</selectorColor>
+      <selectorColorEnd>1A8FCF</selectorColorEnd>
+      <selectedColor>05060A</selectedColor>
+    </textlist>
+    <image name="md_image">
+      <origin>0.5 0.5</origin>
+      <pos>0.7625 0.36</pos>
+      <maxSize>0.39 0.4</maxSize>
+    </image>
+    <video name="md_video">
+      <origin>0.5 0.5</origin>
+      <pos>0.7625 0.36</pos>
+      <maxSize>0.39 0.4</maxSize>
+      <showSnapshotNoVideo>true</showSnapshotNoVideo>
+      <snapshotSource>image</snapshotSource>
+    </video>
+    <text name="md_description">
+      <pos>0.57 0.6</pos>
+      <size>0.385 0.33</size>
+      <fontPath>./assets/sora.ttf</fontPath>
+      <fontSize>0.03</fontSize>
+      <color>C8D4E6</color>
+      <alignment>left</alignment>
+    </text>
+    <text name="md_lbl_rating, md_lbl_releasedate, md_lbl_developer, md_lbl_publisher, md_lbl_genre, md_lbl_players, md_lbl_lastplayed, md_lbl_playcount, md_developer, md_publisher, md_genre, md_players, md_playcount, md_name">
+      <visible>false</visible>
+    </text>
+    <datetime name="md_releasedate, md_lastplayed">
+      <visible>false</visible>
+    </datetime>
+    <rating name="md_rating">
+      <visible>false</visible>
+    </rating>
+  </view>
+</theme>

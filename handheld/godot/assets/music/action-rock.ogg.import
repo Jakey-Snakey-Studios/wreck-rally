@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/action-rock.ogg-5064dd54f51f1baa812f6c2c3a3cca15.oggstr"
+
+[deps]
+
+source_file="res://assets/music/action-rock.ogg"
+dest_files=[ "res://.import/action-rock.ogg-5064dd54f51f1baa812f6c2c3a3cca15.oggstr" ]
+
+[params]
+
+loop=true
+loop_offset=0
