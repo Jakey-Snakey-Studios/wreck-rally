@@ -1,5 +1,8 @@
 # Wreck Rally Changelog
 
+## 0.9.15 — 2026-12-18 · iPad Screen Fit
+- On the iPad played from the Home Screen, the game no longer runs past the bottom of the screen. The Home Screen fix from Dec 16 (stretch to the full screen height, made for the iPhone's black strip) now runs on phones only; on the iPad it pushed the bottom controls off the screen and made the HUD jump. Same fix as Crumple Zone 0.9.19, which Jacob confirmed on the iPad.
+
 ## 0.9.14 — 2026-12-16 · Faster Start
 - The engine sound file is half the size (764 KB to 382 KB), so the game starts sooner on a slow connection. It sounds the same: the game already filters the engine above 6 kHz, and the new file keeps everything up to 11 kHz. Each rev loop was resampled as a closed loop, so the loops stay seamless.
 
