@@ -1,21 +1,19 @@
 extends Node
 # Wreck Rally, handheld edition (R36S / ArkOS / PortMaster, 640x480).
-# Root of the game: data, input, audio, settings, saves and screen flow.
+# Root of the game: data, rules, input, audio, settings, the save and screen flow.
 
-const VERSION = "0.1.0"
-const PLAYER_CARS = ["Rustbucket", "Stinger", "Bulldog", "Fang", "Rattler", "Juggernaut"]
-const RACE_TRACKS = ["Dust Bowl", "Frostbite", "Bone Yard", "Refinery Row"]
+const VERSION = "0.2.0"
 const MUSIC = ["high-energy-rock", "action-rock", "fast-and-strong", "battle"]
 
-var D = {}            # data.json: cars, tracks, themes, atlas
-var cars_by_name = {}
-var tracks_by_name = {}
+var D = {}            # data.json: cars, tracks, themes, atlas, built tracks, baked track tiles, rules
+var R = {}            # the web game's rule tables (DRV, DX, AIT, TIERS, WORLDS, WS, CARS ...)
+var car_sprites = {}
 var atlas_tex: Texture
 var fonts = {}
 var settings = {"music": 7, "sfx": 8, "autofire": true, "fps": false}
-var save = {"best": {}, "wins": 0, "races": 0}
-var pick_car = 0
-var pick_track = 0
+# the parts of the web save (S) that this version uses; a fresh save matches a fresh web save
+var S = {"car": 0, "name": "", "money": 0, "races": 0, "wins": 0, "wrecks": 0, "rep": 0, "xp": 0, "lvl": 1, "open": 0,
+	"grudge": {}, "med": {}, "bpN": {}, "bpDone": {}, "qr": {"w": 0, "t": 0, "d": 1}}
 var screen = null
 var music_player: AudioStreamPlayer
 var music_name = ""
@@ -31,8 +29,10 @@ func _ready():
 	f.open("res://assets/data.json", File.READ)
 	D = parse_json(f.get_as_text())
 	f.close()
-	for c in D.cars: cars_by_name[c.name] = c
-	for t in D.tracks: tracks_by_name[t.name] = t
+	R = D.rules
+	f.open("res://assets/cars/sprites.json", File.READ)
+	car_sprites = parse_json(f.get_as_text())
+	f.close()
 	atlas_tex = load("res://assets/fx/atlas.png")
 	_inputs()
 	_audio()
@@ -42,6 +42,53 @@ func _ready():
 		if a.begins_with("--autotest"):
 			var t = load("res://tools_test/AutoTest.gd").new()
 			add_child(t)
+
+# ---------------------------------------------------------------- rules helpers (web names)
+func save_car(): return S.car
+func carSp(ci): return R.SPTR[R.CARS[ci].tr]          # the car's special weapon
+func player_name():                                    # web PN()
+	var n = str(S.name).strip_edges()
+	return n if n != "" else "Driver"
+func slug(name): return name.to_lower().replace(" ", "_").replace("'", "")
+# web pStats() on a car with no upgrades, mastery or skills yet
+func pStats(ci):
+	var c = R.CARS[ci]
+	return {"spd": float(c.spd), "acc": float(c.acc), "grip": float(c.grip), "turn": 2.7, "hp": float(c.hp)}
+func raceLaps(ti): return max(1, int(D.tracks[ti].get("laps", 3)) - 1)
+func fmt(n):
+	n = int(round(n)); var s = str(abs(n)); var out = ""
+	while s.length() > 3:
+		out = "," + s.substr(s.length() - 3) + out; s = s.substr(0, s.length() - 3)
+	return ("-" if n < 0 else "") + "$" + s + out
+
+# web mkOffer()
+func mkOffer(t, w, track, extra = {}):
+	var pool = []
+	for i in 6: pool.append(int(min(2, t)) * 3 + i)
+	pool.shuffle()
+	var gl = []; var rest = []
+	for p in pool:
+		if S.grudge.get(str(p), 0) > 0: gl.append(p)
+		else: rest.append(p)
+	pool = gl + rest
+	var riv = pool.slice(0, int(R.TIERS[t].n) - 1)
+	riv.sort(); riv.invert()
+	var pm = R.WORLDS[w].pm
+	var o = {"tier": t, "world": w, "track": track, "rivals": riv, "fav": riv[0], "bounty": riv[randi() % riv.size()],
+		"bountyCash": round(400.0 * (t + 1) * (t + 1) * pm / 50) * 50,
+		"jobOffer": {"k": ["pac", "cour", "carn"][randi() % 3], "pay": round(500.0 * (t + 1) * (t + 1) * pm / 50) * 50}}
+	for k in extra: o[k] = extra[k]
+	return o
+
+# web spr(): an atlas frame drawn centred at p, w wide (height from the frame unless given), turned by ang
+func atl_draw(ci, name, p, w, ang = 0.0, al = 1.0, h = null):
+	var r = D.atlas.get(name)
+	if r == null: return false
+	if h == null: h = w * r[3] / r[2]
+	ci.draw_set_transform(p, ang, Vector2.ONE)
+	ci.draw_texture_rect_region(atlas_tex, Rect2(-w / 2, -h / 2, w, h), Rect2(r[0], r[1], r[2], r[3]), Color(1, 1, 1, al))
+	ci.draw_set_transform(Vector2(), 0, Vector2.ONE)
+	return true
 
 # ---------------------------------------------------------------- fonts
 func font(kind, size, outline = 0, ocol = Color(0, 0, 0)):
@@ -65,13 +112,16 @@ func outlined(ci, kind, size, pos, txt, fill, line, width):
 	ci.draw_string(f, pos, txt, fill)
 
 # ---------------------------------------------------------------- input
-# gptokeyb turns the R36S buttons into keys (see wreckrally.gptk), so the game reads the keyboard.
-# The same keys work on a PC keyboard for testing.
+# gptokeyb turns the R36S buttons into keys (see wreckrally.gptk). The buttons follow the web game's own gamepad layout:
+# A fire, B special, X mine, Y rocket, L1 handbrake, R1 turbo, L2 brake, R2 gas, Start/Select pause, stick clicks blast.
+# The web game's keyboard keys work too (arrows, Space, Shift, M, R, F, G, C, P, Esc).
 func _inputs():
 	var map = {
 		"left": [KEY_LEFT, KEY_A], "right": [KEY_RIGHT, KEY_D], "up": [KEY_UP, KEY_W], "down": [KEY_DOWN, KEY_S],
-		"gas": [KEY_X], "brake": [KEY_Z], "fire": [KEY_SPACE], "turbo": [KEY_C], "drift": [KEY_V, KEY_SHIFT],
-		"accept": [KEY_X, KEY_ENTER], "back": [KEY_Z, KEY_ESCAPE], "pause": [KEY_ENTER], "select": [KEY_ESCAPE]}
+		"gas": [KEY_UP, KEY_W], "brake": [KEY_DOWN, KEY_S], "fire": [KEY_SPACE], "turbo": [KEY_SHIFT, KEY_N],
+		"mine": [KEY_M], "rocket": [KEY_R], "special": [KEY_F], "blast": [KEY_G], "handbrake": [KEY_C],
+		"accept": [KEY_SPACE, KEY_ENTER], "back": [KEY_F, KEY_ESCAPE], "pause": [KEY_ENTER, KEY_P, KEY_ESCAPE],
+		"tab_l": [KEY_C], "tab_r": [KEY_N]}
 	for a in map:
 		if not InputMap.has_action(a): InputMap.add_action(a)
 		for k in map[a]:
@@ -89,7 +139,7 @@ func _audio():
 	music_player = AudioStreamPlayer.new()
 	music_player.bus = "Music"
 	add_child(music_player)
-	for i in 14:
+	for i in 16:
 		var p = AudioStreamPlayer.new()
 		p.bus = "SFX"
 		add_child(p)
@@ -133,22 +183,38 @@ func sfx(name, vol_db = 0.0, pitch = 1.0, gap = 0.0):
 	best.pitch_scale = pitch
 	best.play()
 
+# web pfx(): one recorded effect at gain v (capped at 1.6), playback rate, and at most once per gap seconds
+func pfx(name, v = 1.0, rate = 1.0, gap = 0.05):
+	if v <= 0.01: return false
+	var now = OS.get_ticks_msec() / 1000.0
+	if sfx_last.has(name) and now - sfx_last[name] < gap: return true
+	sfx_last[name] = now
+	var best = null
+	for p in sfx_pool:
+		if not p.playing:
+			best = p
+			break
+	if best == null: best = sfx_pool[randi() % sfx_pool.size()]
+	best.stream = stream(name)
+	best.volume_db = linear2db(min(1.6, v))
+	best.pitch_scale = max(0.05, rate)
+	best.play()
+	return true
+
 # ---------------------------------------------------------------- saves
 func _load():
 	var c = ConfigFile.new()
 	if c.load("user://wreckrally.cfg") == OK:
 		for k in settings: settings[k] = c.get_value("settings", k, settings[k])
-		for k in save: save[k] = c.get_value("save", k, save[k])
-		pick_car = c.get_value("save", "car", 0)
-		pick_track = c.get_value("save", "track", 0)
+		if c.get_value("meta", "v", 1) >= 2:
+			for k in S: S[k] = c.get_value("save", k, S[k])
 	apply_volumes()
 
 func store():
 	var c = ConfigFile.new()
+	c.set_value("meta", "v", 2)
 	for k in settings: c.set_value("settings", k, settings[k])
-	for k in save: c.set_value("save", k, save[k])
-	c.set_value("save", "car", pick_car)
-	c.set_value("save", "track", pick_track)
+	for k in S: c.set_value("save", k, S[k])
 	c.save("user://wreckrally.cfg")
 
 # ---------------------------------------------------------------- screens
@@ -158,16 +224,19 @@ func _swap(node):
 	add_child(node)
 
 func show_title():
-	var s = preload("res://src/Title.gd").new()
-	_swap(s)
+	_swap(preload("res://src/Title.gd").new())
 	play_music("high-energy-rock")
 
-func show_select():
-	_swap(preload("res://src/Select.gd").new())
+func show_quick():
+	_swap(preload("res://src/Quick.gd").new())
 
-func start_race():
+func show_brief(o):
+	var s = preload("res://src/Brief.gd").new(); s.o = o
+	_swap(s)
+
+func start_race(o):
 	var s = preload("res://src/RaceScreen.gd").new()
-	s.setup(tracks_by_name[RACE_TRACKS[pick_track]], cars_by_name[PLAYER_CARS[pick_car]], false)
+	s.o = o
 	_swap(s)
 
 func show_results(res):

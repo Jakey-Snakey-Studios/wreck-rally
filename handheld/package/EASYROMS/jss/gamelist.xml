@@ -3,7 +3,7 @@
   <game>
     <path>./Wreck Rally.sh</path>
     <name>Wreck Rally</name>
-    <desc>Top-down combat racing. Race them, ram them, bolt a machine gun to your minivan. Six cars, four tracks, drift boosts and turbo.</desc>
+    <desc>Top-down combat racing by Jakey Snakey Studios. Guns, rockets, mines and wrecks. Handheld edition.</desc>
     <image>./images/wreck-rally-image.png</image>
     <marquee>./images/wreck-rally-marquee.png</marquee>
     <developer>Jakey Snakey Studios</developer>

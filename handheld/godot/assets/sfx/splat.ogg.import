@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/splat.ogg-df2d007b517e8ec563d8de4128369983.oggstr"
+
+[deps]
+
+source_file="res://assets/sfx/splat.ogg"
+dest_files=[ "res://.import/splat.ogg-df2d007b517e8ec563d8de4128369983.oggstr" ]
+
+[params]
+
+loop=true
+loop_offset=0

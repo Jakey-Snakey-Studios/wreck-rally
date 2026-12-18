@@ -13,5 +13,5 @@ func _draw():
 		draw_string(fs, p + Vector2(6, 7), txt, Color(0, 0, 0, 0.6))
 		G.outlined(self, "title", 76, p, txt, Color("#e3261b"), Color(1, 1, 1), 4)
 	var t = G.font("body", 18)
-	var line = "Race them. Ram them. Bolt a machine gun to your minivan."
+	var line = "An open city to wreck. Races to win. A machine gun on your minivan."
 	draw_string(t, Vector2((640 - t.get_string_size(line).x) * 0.5, 238), line, Color(1, 1, 1, 0.9))

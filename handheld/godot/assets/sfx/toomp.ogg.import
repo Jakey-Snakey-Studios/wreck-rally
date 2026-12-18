@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/toomp.ogg-1e9284a0504a46e505e6321024b0e539.oggstr"
+
+[deps]
+
+source_file="res://assets/sfx/toomp.ogg"
+dest_files=[ "res://.import/toomp.ogg-1e9284a0504a46e505e6321024b0e539.oggstr" ]
+
+[params]
+
+loop=true
+loop_offset=0

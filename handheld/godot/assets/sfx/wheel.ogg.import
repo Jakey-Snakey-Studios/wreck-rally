@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/wheel.ogg-ec57e92ad8b8c00b7b70ee35a8a56cdb.oggstr"
+
+[deps]
+
+source_file="res://assets/sfx/wheel.ogg"
+dest_files=[ "res://.import/wheel.ogg-ec57e92ad8b8c00b7b70ee35a8a56cdb.oggstr" ]
+
+[params]
+
+loop=true
+loop_offset=0

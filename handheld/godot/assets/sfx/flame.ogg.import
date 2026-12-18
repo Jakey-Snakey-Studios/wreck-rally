@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/flame.ogg-ef1db42fb112a70eea0f307e93498b55.oggstr"
+
+[deps]
+
+source_file="res://assets/sfx/flame.ogg"
+dest_files=[ "res://.import/flame.ogg-ef1db42fb112a70eea0f307e93498b55.oggstr" ]
+
+[params]
+
+loop=true
+loop_offset=0

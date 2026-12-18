@@ -1,6 +1,6 @@
 # Jakey Snakey Studios For ArkOS (R36S): Install Guide
 
-Version 0.1.0, December 18, 2026. Built for ArkOS, dArkOS and ArkOS4Clone on the R36S (640x480).
+Version 0.2.0, December 18, 2026. Built for ArkOS, dArkOS and ArkOS4Clone on the R36S (640x480).
 
 ## Before You Start
 - Turn the R36S off and put the SD card in your computer. Two drives show up: **BOOT** and **EASYROMS**.
@@ -26,18 +26,24 @@ Copy the contents of this zip's folders onto the card, merging folders:
 6. For the loading screen: **Start → UI Settings → Game Loading Image Mode → Pic**.
 
 ## Wreck Rally Controls
+Same buttons as the web game on a gamepad.
+
 | Button | Action |
 |---|---|
+| R2 (or D-Pad Up) | Gas |
+| L2 (or D-Pad Down) | Brake / reverse |
 | D-Pad / Left Stick | Steer, menus |
-| A | Gas, choose |
-| B | Brake / reverse, back |
-| Y or R1 | Fire (Auto Fire also shoots cars right ahead) |
-| X or R2 | Turbo |
-| L1 or L2 (hold in a turn) | Drift: let go for a Mini, Super or Ultra Boost |
-| Start | Pause |
+| A | Fire, choose |
+| B | Special, back |
+| X | Drop mine |
+| Y | Rocket |
+| R1 | Turbo |
+| L1 | Handbrake / drift |
+| L3 or R3 | Blast |
+| Start or Select | Pause |
 | Select + Start | Quit to the menu |
 
-If A and B feel swapped, tell Claude: it's a one-line change in `ports/wreckrally/wreckrally.gptk`.
+Button changes are one line each in `ports/wreckrally/wreckrally.gptk`.
 
 ## Undo
 - Menu section: **Ports → Jakey Snakey Undo**.

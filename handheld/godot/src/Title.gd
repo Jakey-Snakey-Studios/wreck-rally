@@ -13,9 +13,7 @@ func _enter_tree():
 	G = get_parent()
 
 func _ready():
-	race = preload("res://src/Race.gd").new()
-	add_child(race)
-	race.setup(G, G.tracks_by_name[G.RACE_TRACKS[randi() % G.RACE_TRACKS.size()]], null, true)
+	_demo([0, 2, 3][randi() % 3])
 	ui = CanvasLayer.new()
 	add_child(ui)
 	var dim = ColorRect.new()
@@ -26,13 +24,13 @@ func _ready():
 	logo.G = G
 	ui.add_child(logo)
 	menu = preload("res://src/Menu.gd").new()
-	menu.setup(G, ["Race", "How To Play", "Settings", "Quit"], 300, 36)
+	menu.setup(G, ["Quick Race", "How To Play", "Settings", "Close Game"], 300, 36)
 	menu.gap = 8
 	menu.rect_position = Vector2(170, 256)
 	menu.connect("chosen", self, "_on_main")
 	ui.add_child(menu)
 	var foot = Label.new()
-	foot.text = "Jakey Snakey Studios  ·  Handheld Edition %s" % G.VERSION
+	foot.text = "© 2026 Jakey Snakey Studios  ·  Handheld Edition %s" % G.VERSION
 	foot.add_font_override("font", G.font("light", 15))
 	foot.add_color_override("font_color", Color(1, 1, 1, 0.55))
 	foot.rect_position = Vector2(0, 452); foot.rect_size = Vector2(640, 20)
@@ -41,19 +39,21 @@ func _ready():
 	help_node = _help()
 	help_node.visible = false
 	ui.add_child(help_node)
-	set_menu = preload("res://src/Menu.gd").new()
-	set_menu.setup(G, _set_items(), 420, 38, false)
-	set_menu.align_center = false
-	set_menu.font_size = 19
-	set_menu.rect_position = Vector2(110, 140)
-	set_menu.visible = false
-	set_menu.connect("changed", self, "_on_set_change")
-	set_menu.connect("chosen", self, "_on_set_choose")
+	set_menu = preload("res://src/Settings.gd").new(); set_menu.G = G; set_menu.visible = false
+	set_menu.connect("closed", self, "_open", [""])
 	ui.add_child(set_menu)
+
+# web toTitle(): an AI race on a random track, then the next track every 75 seconds or when one car is left
+func _demo(track):
+	if race: race.queue_free()
+	race = preload("res://src/Race.gd").new()
+	add_child(race); move_child(race, 0)
+	race.setup(G, {"demo": true, "tier": 1, "track": track, "rivals": [1, 5, 9]})
+	race.connect("finished", self, "_demo", [(track + 1) % 5])
 
 func _on_main(i):
 	match i:
-		0: G.show_select()
+		0: G.show_quick()
 		1: _open("help")
 		2: _open("settings")
 		3: G.quit_game()
@@ -62,38 +62,13 @@ func _open(p):
 	panel = p
 	menu.visible = p == ""
 	help_node.visible = p == "help"
-	set_menu.visible = p == "settings"
-	if p == "settings":
-		set_menu.index = 0
-		set_menu.set_items(_set_items())
+	if p == "settings": set_menu.open()
 
-func _process(_d):
+func _process(dt):
+	if race and is_instance_valid(race):
+		race.frame(min(dt, 1 / 20.0)); race.apply_camera()
 	if panel == "help" and (Input.is_action_just_pressed("back") or Input.is_action_just_pressed("accept")):
 		G.sfx("click", -6.0); _open("")
-	elif panel == "settings" and Input.is_action_just_pressed("back") and not Input.is_action_just_pressed("accept"):
-		G.store(); G.sfx("click", -6.0); _open("")
-
-func _set_items():
-	var s = G.settings
-	return ["Music Volume      < %d >" % s.music, "Sound Volume      < %d >" % s.sfx,
-		"Auto Fire           < %s >" % ("On" if s.autofire else "Off"), "Show FPS            < %s >" % ("On" if s.fps else "Off"), "Back"]
-
-func _on_set_change(i, dir):
-	var s = G.settings
-	match i:
-		0: s.music = int(clamp(s.music + dir, 0, 10))
-		1: s.sfx = int(clamp(s.sfx + dir, 0, 10))
-		2: s.autofire = not s.autofire
-		3: s.fps = not s.fps
-	G.apply_volumes()
-	G.sfx("click", -4.0)
-	set_menu.set_items(_set_items())
-
-func _on_set_choose(i):
-	if i == 4:
-		G.store(); _open("")
-	else:
-		_on_set_change(i, 1)
 
 func _help():
 	var c = Control.new()
@@ -108,18 +83,18 @@ func _help():
 	h.add_color_override("font_color", Color("#ff3b2b"))
 	h.rect_position = Vector2(84, 128)
 	c.add_child(h)
-	var rows = [["D-Pad / Stick", "Steer"], ["A", "Gas"], ["B", "Brake / Reverse"], ["Y or R1", "Fire (Auto Fire shoots cars ahead)"],
-		["X or R2", "Turbo"], ["L1 (hold in a turn)", "Drift: let go for a boost"], ["Start", "Pause"], ["Select + Start", "Quit to the menu"]]
+	var rows = [["D-Pad / Stick", "Steer"], ["R2", "Gas"], ["L2", "Brake / Reverse"], ["A", "Fire"], ["R1", "Turbo"], ["L1", "Handbrake / Drift"],
+		["B", "Special"], ["X", "Mine"], ["Y", "Rocket"], ["L3 / R3", "Blast"], ["Start", "Pause"]]
 	for k in rows.size():
 		for col in 2:
 			var l = Label.new()
 			l.text = rows[k][col]
-			l.add_font_override("font", G.font("body", 18))
+			l.add_font_override("font", G.font("body", 17))
 			l.add_color_override("font_color", Color("#ffc21a") if col == 0 else Color(1, 1, 1))
-			l.rect_position = Vector2(84 + col * 190, 172 + k * 30)
+			l.rect_position = Vector2(84 + col * 190, 166 + k * 22)
 			c.add_child(l)
 	var tip = Label.new()
-	tip.text = "Race them. Ram them. Wreck them."
+	tip.text = "Sounds and scenery by Kenney (kenney.nl), public domain."
 	tip.add_font_override("font", G.font("light", 16))
 	tip.add_color_override("font_color", Color(1, 1, 1, 0.6))
 	tip.rect_position = Vector2(84, 416)
