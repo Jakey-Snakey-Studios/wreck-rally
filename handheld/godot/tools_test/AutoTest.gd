@@ -10,6 +10,7 @@ func _ready():
 	for a in OS.get_cmdline_args():
 		if a.begins_with("--track="): track = int(a.split("=")[1])
 		if a.begins_with("--tier="): tier = int(a.split("=")[1])
+		if a.begins_with("--med="): G.S.med[str(track)] = int(a.split("=")[1])   # preset a track medal (put after --track)
 	yield(_wait(4.0), "completed")
 	_shot("01_title")
 	G.show_quick(); yield(_wait(0.6), "completed"); _shot("01b_quick")

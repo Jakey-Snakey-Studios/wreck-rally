@@ -69,7 +69,7 @@ static func compute(G, R, o):
 	for q in [["Prize Money", prize], ["Wrecks × %d" % R.kills, kb], ["Bounty", bty], ["Clean Sweep Bonus", sw], ["Cash Picked Up", R.cash]]:
 		if q[1]: earn.append([q[0], G.fmt(q[1]), true])
 	if job: earn.append(["Job: %s %s" % [{"pac": "Pacifist", "cour": "Courier", "carn": "Carnage"}[o.job.k], "Done" if job > 0 else "Failed"], G.fmt(job) if job > 0 else "-" + G.fmt(-job), job > 0])
-	if med: earn.append([["", "Bronze", "Silver", "Gold"][med] + " Medal" + ("" if medPay else " (Already Earned)"), G.fmt(medPay) if medPay else "-", medPay > 0])
+	if med: earn.append([["", "🥉 Bronze", "🥈 Silver", "🥇 Gold"][med] + " Medal" + ("" if medPay else " (Already Earned)"), G.fmt(medPay) if medPay else "-", medPay > 0])
 	earn.append(["Driver XP", "+%d" % xp, false])
 	earn.append(["Reputation", "+%d" % rep, false])
 	earn.append(["Total", ("-" if total < 0 else "") + G.fmt(abs(total)), total >= 0])

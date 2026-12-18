@@ -56,3 +56,6 @@ From Sketchfab, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/
 - ccity.glb: "CCity Building Set 1" by Neberkenezer, https://sketchfab.com/3d-models/ccity-building-set-1-a2d5c7bfcc2148fb8994864c43dfcc97
 - nightsky.glb: "Low Poly Night City Building Skyline" by 99.Miles, https://sketchfab.com/3d-models/low-poly-night-city-building-skyline-b0035b8713b048bb8ddf311ee67c28c8
 - street.glb: "Street Asset Pack" by vmatthew, https://sketchfab.com/3d-models/street-asset-pack-f3eb47d02e2e4ab290e66752fa354b48
+
+## Handheld Edition
+- Medal emoji (🥉 🥈 🥇): from Noto Color Emoji by Google, SIL Open Font License 1.1, https://github.com/googlefonts/noto-emoji

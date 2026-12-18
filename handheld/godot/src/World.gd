@@ -1,62 +1,95 @@
 extends Node2D
-# Ground decals the web game paints onto the track canvas (skid marks, oil slicks, scorch marks, bullet holes, settled debris),
-# then pickups, mines and props, drawn as the web render() draws them.
+# Ground marks (below), then pickups, mines and props, drawn as the web render() draws them.
 
 var R
-var skids = PoolVector2Array(); var skid_i = 0
-const SKID_MAX = 1800
-var oils = []
-var decals = []   # [name, pos, w, ang, alpha]
-var stamps = []   # settled debris [pos, ang, size, color, wheel]
+# The web game paints skids, oil, scorch, bullet holes and settled debris straight onto the track canvas, where they stay
+# for the whole race. Here that canvas is cut into 512px paint tiles (Viewports that are never cleared), made only where
+# something is painted; each frame the new marks are drawn into their tiles once.
+const CH = 512
+var chunks = {}   # Vector2(i, j) -> {vp, painter, ops}
+var dirty = {}
+var paint_root: Node2D
+var pmat: CanvasItemMaterial
 var objs: Node2D
 var font
 
-func _ready():
+func _init():
+	paint_root = Node2D.new(); add_child(paint_root)
+	pmat = CanvasItemMaterial.new(); pmat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	objs = Node2D.new(); objs.connect("draw", self, "_draw_objs"); add_child(objs)
+
+func _ready():
 	font = R.G.font("title", 27, 0)
 
-func add_oil(x, y, r): oils.append([Vector2(x, y), r, randf() * 3])
-func decal(name, x, y, w, ang, al):
-	decals.append([name, Vector2(x, y), w, ang, al])
-	if decals.size() > 80: decals.pop_front()
-func stamp(p):
-	stamps.append(p)
-	if stamps.size() > 200: stamps.pop_front()
+func add_oil(x, y, r): _op(["oil", Vector2(x, y), r, randf() * 3], Rect2(x - r * 1.1, y - r * 1.1, r * 2.2, r * 2.2))
+func decal(name, x, y, w, ang, al): _op(["decal", name, Vector2(x, y), w, ang, al], Rect2(x - w, y - w, w * 2, w * 2))
+func stamp(p): _op(["stamp", p], Rect2(p[0].x - 12, p[0].y - 12, 24, 24))
 func skid(a0, b0):
 	var seg = [Vector2(a0[0], a0[1]), Vector2(b0[0], b0[1]), Vector2(a0[2], a0[3]), Vector2(b0[2], b0[3])]
-	if skids.size() < SKID_MAX * 2:
-		for v in seg: skids.append(v)
-	else:
-		for k in 4:
-			skids[skid_i] = seg[k]; skid_i = (skid_i + 1) % skids.size()
+	var r = Rect2(seg[0], Vector2())
+	for v in seg: r = r.expand(v)
+	_op(["skid", seg], r.grow(3))
+
+func _op(op, r):
+	var i0 = int(max(0, floor(r.position.x / CH))); var i1 = int(floor(r.end.x / CH))
+	var j0 = int(max(0, floor(r.position.y / CH))); var j1 = int(floor(r.end.y / CH))
+	for j in range(j0, j1 + 1):
+		for i in range(i0, i1 + 1):
+			var k = Vector2(i, j)
+			if not chunks.has(k): chunks[k] = _mk(k)
+			chunks[k].ops.append(op); dirty[k] = true
+
+func _mk(k):
+	var vp = Viewport.new(); vp.size = Vector2(CH, CH); vp.transparent_bg = true; vp.disable_3d = true
+	vp.usage = Viewport.USAGE_2D; vp.render_target_v_flip = true
+	vp.render_target_clear_mode = Viewport.CLEAR_MODE_ONLY_NEXT_FRAME
+	vp.render_target_update_mode = Viewport.UPDATE_ONCE
+	add_child(vp)
+	var ch = {"vp": vp, "ops": []}
+	var pt = Node2D.new(); pt.position = -k * CH; pt.connect("draw", self, "_paint", [ch]); vp.add_child(pt); ch.painter = pt
+	var tx = vp.get_texture(); tx.flags = Texture.FLAG_FILTER
+	var sp = Sprite.new(); sp.centered = false; sp.position = k * CH; sp.texture = tx; sp.material = pmat; paint_root.add_child(sp)
+	return ch
+
+func _paint(ch):
+	var ci = ch.painter
+	var sc = Color(18 / 255.0, 16 / 255.0, 14 / 255.0, 0.3)
+	for op in ch.ops:
+		match op[0]:
+			"skid":
+				var g = op[1]
+				ci.draw_line(g[0], g[1], sc, 4.0); ci.draw_line(g[2], g[3], sc, 4.0)
+			"oil":
+				_ell(ci, op[1], op[2], op[2] * 0.75, op[3], Color(12 / 255.0, 10 / 255.0, 16 / 255.0, 0.6))
+				_ell(ci, op[1] + Vector2(-5, -4), op[2] * 0.5, op[2] * 0.3, 1.0, Color(120 / 255.0, 90 / 255.0, 200 / 255.0, 0.25))
+			"decal":
+				R.G.atl_draw(ci, op[1], op[2], op[3], op[4], op[5])
+			"stamp":
+				var s = op[1]
+				ci.draw_set_transform(s[0], s[1], Vector2.ONE)
+				if s[4]:
+					ci.draw_circle(Vector2(), 6, Color(s[3])); ci.draw_circle(Vector2(), 2.5, Color("#555555"))
+				else:
+					var z = s[2] if s[2] < 4 else s[2] * 0.5
+					var c = Color(s[3]) if s[2] < 4 else Color("#1d1b1a"); c.a = 0.75
+					ci.draw_rect(Rect2(-z / 2, -z * 0.3, z, z * 0.6), c)
+				ci.draw_set_transform(Vector2(), 0, Vector2.ONE)
+	ch.ops.clear()
 
 func refresh():
-	update(); objs.update()
+	for k in dirty:
+		var ch = chunks[k]
+		ch.painter.update(); ch.vp.render_target_update_mode = Viewport.UPDATE_ONCE
+	dirty.clear()
+	objs.update()
 
-func _draw():
-	for q in oils:
-		_ell(q[0], q[1], q[1] * 0.75, q[2], Color(12 / 255.0, 10 / 255.0, 16 / 255.0, 0.6))
-		_ell(q[0] + Vector2(-5, -4), q[1] * 0.5, q[1] * 0.3, 1.0, Color(120 / 255.0, 90 / 255.0, 200 / 255.0, 0.25))
-	var sc = Color(18 / 255.0, 16 / 255.0, 14 / 255.0, 0.3)
-	for i in range(0, skids.size() - 1, 2): draw_line(skids[i], skids[i + 1], sc, 4.0)
-	for d in decals: R.G.atl_draw(self, d[0], d[1], d[2], d[3], d[4])
-	for s in stamps:
-		draw_set_transform(s[0], s[1], Vector2.ONE)
-		if s[4]:
-			draw_circle(Vector2(), 6, Color(s[3])); draw_circle(Vector2(), 2.5, Color("#555555"))
-		else:
-			var z = s[2] if s[2] < 4 else s[2] * 0.5
-			var c = Color(s[3]) if s[2] < 4 else Color("#1d1b1a"); c.a = 0.75
-			draw_rect(Rect2(-z / 2, -z * 0.3, z, z * 0.6), c)
-	draw_set_transform(Vector2(), 0, Vector2.ONE)
-
-func _ell(c, rx, ry, rot, col):
+func _ell(ci, c, rx, ry, rot, col):
 	if rx < 0.3 or ry < 0.3: return
 	var pts = PoolVector2Array()
 	for i in 20:
 		var a = i / 20.0 * TAU
 		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry).rotated(rot))
-	draw_colored_polygon(pts, col)
+	ci.draw_colored_polygon(pts, col)
 
 func _vis(x, y):
 	var vw = 320 / R.cam_z + 90; var vh = 240 / R.cam_z + 90

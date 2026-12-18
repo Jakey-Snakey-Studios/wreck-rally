@@ -1,6 +1,6 @@
 # Jakey Snakey Studios For ArkOS (R36S): Install Guide
 
-Version 0.2.0, December 18, 2026. Built for ArkOS, dArkOS and ArkOS4Clone on the R36S (640x480).
+Version 0.2.1, December 18, 2026. Built for ArkOS, dArkOS and ArkOS4Clone on the R36S (640x480).
 
 ## Before You Start
 - Turn the R36S off and put the SD card in your computer. Two drives show up: **BOOT** and **EASYROMS**.

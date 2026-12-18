@@ -29,7 +29,7 @@ func _ready():
 	var med = int(G.S.med.get(str(o.track), 0))
 	var obj = [["Finish 1st · ", G.fmt(prize) + ("" if o.get("quick", 0) else " · +%d Rep" % G.R.TIERS[t].rep[0])]]
 	if o.bounty != null: obj.append(["Bounty: wreck %s · " % G.R.DRV[o.bounty][0], G.fmt(o.bountyCash)])
-	obj.append(["Medal: " + ["None yet", "Bronze", "Silver", "Gold"][med] + (" · Gold needs a win, 2 wrecks, over half health" if med < 3 else ""), ""])
+	obj.append(["Medal: " + ["None yet", "🥉 Bronze", "🥈 Silver", "🥇 Gold"][med] + (" · Gold needs a win, 2 wrecks, over half health" if med < 3 else ""), ""])
 	B = {"op": "Operation " + OPA[seed_ % OPA.size()] + " " + OPN[(seed_ * 5 + 3) % OPN.size()], "thr": thr, "obj": obj}
 	focus = 6
 
@@ -102,7 +102,8 @@ func _draw():
 	var j = o.jobOffer
 	panel(Rect2(242, dy, 390, 54))
 	txt(f("title", 13), Vector2(252, dy + 18), "Shady Job: " + JOB[j.k][0], INK)
-	txt(f("body", 13), Vector2(252, dy + 36), "%s. Pays %s, failing costs %s." % [JOB[j.k][1], G.fmt(j.pay), G.fmt(j.pay * 0.25)], MUT)
+	var jl = wrap(f("body", 13), "%s. Pays %s, failing costs %s." % [JOB[j.k][1], G.fmt(j.pay), G.fmt(j.pay * 0.25)], 288)
+	for li in min(2, jl.size()): txt(f("body", 13), Vector2(252, dy + 34 + li * 14), jl[li], MUT)
 	button(Rect2(548, dy + 8, 76, 22), "Accepted" if job else "Accept", focus == 0, job == 1)
 	dy += 60
 	# market

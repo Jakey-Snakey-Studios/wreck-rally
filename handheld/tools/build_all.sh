@@ -22,4 +22,5 @@ for f in glob.glob(A + '/trk/*.png'):   # tiles import as lossy WebP, 0.85
 PY
 node "$HERE/bake_faces.js" "$WEB" "$A/faces"                      # driver faces and the player's portrait
 for f in "$A"/faces/d*.png; do [ -f "$f.import" ] || printf '[params]\n\nflags/filter=false\n' > "$f.import"; done
+node "$HERE/bake_emoji.js" "$A"                                  # medal emoji from Noto Color Emoji
 rm -rf "$TMP"; echo "assets rebuilt; open the project in Godot once to import them"

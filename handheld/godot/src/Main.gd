@@ -2,7 +2,7 @@ extends Node
 # Wreck Rally, handheld edition (R36S / ArkOS / PortMaster, 640x480).
 # Root of the game: data, rules, input, audio, settings, the save and screen flow.
 
-const VERSION = "0.2.0"
+const VERSION = "0.2.1"
 const MUSIC = ["high-energy-rock", "action-rock", "fast-and-strong", "battle"]
 
 var D = {}            # data.json: cars, tracks, themes, atlas, built tracks, baked track tiles, rules

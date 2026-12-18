@@ -12,9 +12,34 @@ func _ready():
 
 func f(kind, size): return G.font(kind, size)
 
+# The web game's medal emoji, drawn from images baked from Noto Color Emoji (the handheld fonts have no emoji).
+const EMO = {"🥉": "bronze", "🥈": "silver", "🥇": "gold"}
+
+func _parts(s):
+	var out = []; var cur = ""
+	for i in s.length():
+		var ch = s.substr(i, 1)
+		if EMO.has(ch):
+			if cur != "": out.append(cur)
+			out.append(ch); cur = ""
+		else: cur += ch
+	if cur != "": out.append(cur)
+	return out
+
+func sw(fnt, s):
+	var w = 0.0
+	for q in _parts(s): w += fnt.get_height() if EMO.has(q) else fnt.get_string_size(q).x
+	return w
+
 func txt(fnt, p, s, c, align = 0.0):
-	var w = fnt.get_string_size(s).x
-	draw_string(fnt, Vector2(p.x - w * align, p.y), s, c)
+	var w = sw(fnt, s); var x = p.x - w * align
+	for q in _parts(s):
+		if EMO.has(q):
+			var h = fnt.get_height()
+			draw_texture_rect(tex("res://assets/emoji/%s.png" % EMO[q]), Rect2(x, p.y - fnt.get_ascent(), h, h), false)
+			x += h
+		else:
+			draw_string(fnt, Vector2(x, p.y), q, c); x += fnt.get_string_size(q).x
 	return w
 
 # word wrap into lines no wider than w
@@ -22,7 +47,7 @@ func wrap(fnt, s, w):
 	var out = []; var line = ""
 	for word in s.split(" "):
 		var t = word if line == "" else line + " " + word
-		if fnt.get_string_size(t).x > w and line != "":
+		if sw(fnt, t) > w and line != "":
 			out.append(line); line = word
 		else: line = t
 	if line != "": out.append(line)
