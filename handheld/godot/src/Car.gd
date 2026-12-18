@@ -24,7 +24,10 @@ var air = 0.0; var airT = 0.0; var tbOn = 0; var ign = null; var ignSrc = null; 
 var after = 0.0; var wallT = -9.0; var trT = -9.0; var padT = -9.0; var aoeCD = null; var bw = null; var _tg = null
 var shN = 0; var spinV = 0.0; var mfl = 0.0; var dn = 0.0; var dnT = 0.0; var hitT = -9.0; var engMsg = false
 var pThr = 0.0; var up = null; var skA = 0.0; var sk = null; var stRv = 0; var rkAT = 0.0; var afT = -9.0
-var slug = ""; var spr = {}
+var slug = ""; var spr = {}; var synced = false
+# city (web mkCiv / parked / cop / gang fields)
+var civ = false; var parked = false; var junk = false; var spot = null; var keep = false; var racer = false; var cop = false; var gang = false
+var ci = -1; var surf = 0; var susp = 0; var pOR = false; var goal = null; var rig = false; var gz = 0
 # --- nodes ---
 var shadow: Sprite; var root: Node2D; var body: Sprite; var flashS: Sprite; var darkS: Sprite; var over: Node2D; var addS: Node2D
 
@@ -35,6 +38,10 @@ func setup(race, o):
 	if hp <= 0: hp = maxHp
 	m = l * w / 1000.0; r = w * 0.56
 	spr = G.car_sprites[slug]
+	if spr.has("l") and abs(l - spr.l) > 0.01:   # web drSprite(): the picture is sized by the car's own length (buses, trucks)
+		var k = l / spr.l; var ws = []
+		for q in spr.wheels: ws.append([q[0] * k, q[1] * k])
+		spr = {"l": l, "w": spr.w * k, "h": spr.h * k, "mx": spr.mx * k, "wheels": ws, "wr": spr.wr * k}
 	var tex = load("res://assets/cars/%s_%s.png" % [slug, col.substr(1).to_lower()])
 	var flat_mat = ShaderMaterial.new(); flat_mat.shader = preload("res://shaders/flat.shader")
 	var sc = Vector2(spr.w / tex.get_width(), spr.h / tex.get_height())
@@ -51,6 +58,11 @@ func setup(race, o):
 
 func pos(): return Vector2(x, y)
 
+# A parked car that nothing has touched sits still: its step would change nothing, so the race skips it (city
+# performance; the web steps all of them). It wakes as soon as it is pushed, hit or set on fire.
+func resting():
+	return parked and alive and air <= 0 and vx == 0 and vy == 0 and av == 0 and flash <= 0 and kick < 0.01 and pop < 0.01 and ign == null and oil <= 0
+
 # ------------------------------------------------------------------ web stepCar()
 func step(dt):
 	var T = R.T; var ca = cos(a); var sa = sin(a)
@@ -59,6 +71,7 @@ func step(dt):
 	roll += (clamp(st * vf / 380.0, -1, 1) - roll) * min(1, dt * 8); wo += vf * dt * 0.15
 	if air > 0:
 		air -= dt; x += vx * dt; y += vy * dt; steer *= 0.9; brk = false
+		if T.city: T.wall(self)
 		if air <= 0: _land()
 		return
 	if not alive:
@@ -82,6 +95,17 @@ func step(dt):
 	var ed = (dent[0] - 0.55) / 0.45 if dent[0] > 0.55 else 0.0
 	if ed: maxS *= 1 - 0.2 * ed
 	if hp < maxHp * 0.25: maxS *= 0.9
+	if T.city and not civ: maxS *= 0.72
+	if T.city and alive:
+		var su = T.surf(x, y)
+		if su and not surf and player and abs(vf) > 120:
+			R.cam_sh(2.2); pop = max(pop, 0.5)
+		surf = su
+		if _ramp_check(abs(vf)): return
+		if pOR: su = 0
+		if su == 1: maxS *= 0.9 + 0.03 * susp
+		elif su == 2:
+			maxS *= 0.78 + 0.06 * susp; gr *= 0.72 + 0.08 * susp
 	var off = not T.arena and d2 > T.hw * T.hw and not T.in_sc(pos())
 	if not T.arena and alive:
 		_pad_check()
@@ -133,6 +157,7 @@ func step(dt):
 	locate(false)
 	if not T.arena and d2 > pow(T.lim - r, 2): locate(true)
 	_wall()
+	if T.city: T.wall(self)
 	if alive and not T.arena:
 		var N = T.N; var q = int(seg * 4 / N)
 		if q == cp + 1: cp = q
@@ -244,19 +269,27 @@ func _ramp_check(sp):
 	for rp in R.T.ramps:
 		if pow(x - rp[0].x, 2) + pow(y - rp[0].y, 2) > 40 * 40: continue
 		if abs(R.angN(atan2(vy, vx) - rp[1])) > 0.65: continue
-		var v = sp; var at = clamp(sp / 360.0, 0.45, 1.25)
+		var v = sp; var at = clamp(sp / 360.0, 0.45, 1.25) * (1.5 if rp.size() > 2 and rp[2] else 1.0)
+		if rp.size() > 3 and rp[3]:
+			v = max(sp, 430); at = (R.T.L.river.h + 150) / v
+		if player: R.jumpR = rp
 		vx = cos(rp[1]) * v; vy = sin(rp[1]) * v; a = rp[1]; air = at; airT = at; av = 0
 		if player and R.vol(x, y) > 0.1: R.sfx("jump", 0.55, R.rnd(0.95, 1.08), 0.3)
 		return true
 	return false
 
-# web landCar() (race tracks have no water)
+# web landCar()
 func _land():
-	for k in 10: R.part(1, x + R.rnd(-14, 14), y + R.rnd(-14, 14), R.rnd(-60, 60), R.rnd(-60, 60), 0.5, 6, "#a9a29a")
+	var wet = R.T.city and R.T.wet(x, y)
+	for k in 10: R.part(2 if wet else 1, x + R.rnd(-14, 14), y + R.rnd(-14, 14), R.rnd(-60, 60), R.rnd(-60, 60), 0.5, 8 if wet else 6, "#bfe6ff" if wet else "#a9a29a")
+	if wet:
+		vx *= 0.1; vy *= 0.1; R.hurt(self, maxHp * 3, null, 0)
+		if player: R.say("Sleeping With The Fishes", 1.4, "bad", 2)
+		return
 	if player:
 		R.cam_sh(6)
-		var tt = airT; var pay = round(tt * 320 / 10.0) * 10
-		R.cash += pay; R.stunts += 1
+		var tt = airT; var pay = round(tt * 320 * R.dimin("jump") / 10.0) * 10
+		R.cash += pay; R.cg("Stunt Jumps", pay); R.stunts += 1
 		R.pop(x, y - 40, ("MEGA JUMP" if tt > 1.1 else "STUNT JUMP") + "  +" + R.fmt(pay), "#7fd0ff")
 		R.sfx("cash", 0.55, R.rnd(0.95, 1.05), 0.1)
 	vx *= 0.9; vy *= 0.9; R.sparks(x, y, 6)

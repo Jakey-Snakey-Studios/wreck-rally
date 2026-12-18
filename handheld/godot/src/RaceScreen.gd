@@ -9,6 +9,7 @@ var ui: CanvasLayer
 var hud
 var pause_menu; var pause_bg: ColorRect; var pause_title: Label; var set_menu
 var paused = false
+var items = []; var cmap = null
 
 func _enter_tree():
 	G = get_parent()
@@ -30,8 +31,10 @@ func _ready():
 	pause_title.rect_position = Vector2(0, 92); pause_title.rect_size = Vector2(640, 40); pause_title.align = Label.ALIGN_CENTER
 	pause_bg.add_child(pause_title)
 	pause_menu = preload("res://src/Menu.gd").new()
-	pause_menu.setup(G, ["Resume", "Restart Race", "Settings", "Quit To Menu", "Close Game"], 300, 38)
-	pause_menu.gap = 8; pause_menu.rect_position = Vector2(170, 150)
+	var city = o.get("city", false)
+	items = ["Resume", "City Map", "Restart Race", "Settings", "Quit To Menu", "Close Game"] if city else ["Resume", "Restart Race", "Settings", "Quit To Menu", "Close Game"]
+	pause_menu.setup(G, items, 300, 38 if not city else 34)
+	pause_menu.gap = 8 if not city else 6; pause_menu.rect_position = Vector2(170, 150 if not city else 140)
 	pause_menu.connect("chosen", self, "_on_pause")
 	pause_bg.add_child(pause_menu)
 	set_menu = preload("res://src/Settings.gd").new(); set_menu.G = G; set_menu.visible = false
@@ -39,11 +42,12 @@ func _ready():
 	ui.add_child(set_menu)
 	var e = AudioStreamPlayer.new(); e.stream = G.stream("engine"); e.bus = "SFX"; e.volume_db = -14.0; add_child(e); e.play(); race.eng = e
 	var sk = AudioStreamPlayer.new(); sk.stream = G.stream("skid"); sk.bus = "SFX"; sk.volume_db = -80.0; add_child(sk); sk.play(); race.skp = sk
-	G.play_music(G.MUSIC[randi() % G.MUSIC.size()])
+	if o.get("city", false): G.play_music(["thrash-metal", "burning-up"][randi() % 2])   # web music(1): role 'city'
+	else: G.play_music(G.MUSIC[randi() % G.MUSIC.size()])
 
 func _process(dt):
 	if paused:
-		if Input.is_action_just_pressed("back") and not set_menu.visible: _resume()
+		if Input.is_action_just_pressed("back") and not set_menu.visible and cmap == null: _resume()
 		return
 	if Input.is_action_just_pressed("pause") and not race.done:
 		_pause(); return
@@ -67,13 +71,24 @@ func _resume():
 	race.pause_audio(false)
 
 func _on_pause(i):
-	match i:
-		0: _resume()
-		1: G.start_race(o)
-		2:
+	match items[i]:
+		"Resume": _resume()
+		"City Map":
+			pause_menu.active = false; pause_bg.visible = false
+			cmap = preload("res://src/CityMap.gd").new(); ui.add_child(cmap); cmap.open(race, race.nav)
+			cmap.connect("closed", self, "_map_closed")
+		"Restart Race": G.start_race(o)
+		"Settings":
 			pause_menu.active = false; set_menu.open()
-		3: G.show_quick()
-		4: G.quit_game()
+		"Quit To Menu":
+			if o.get("city", false):   # web: Quit To Garage in the city banks the visit (Left Town)
+				race.endKind = "left"; race.done = true; _on_finished()
+			else: G.show_quick()
+		"Close Game": G.quit_game()
+
+func _map_closed():   # Done closes the map; the game stays paused
+	cmap.queue_free(); cmap = null
+	pause_bg.visible = true; pause_menu.active = true
 
 func _settings_closed():
 	pause_menu.active = true

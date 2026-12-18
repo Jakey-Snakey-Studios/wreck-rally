@@ -64,7 +64,7 @@ for k in ['wood']:
     tf = tempfile.NamedTemporaryFile(suffix='.mp3', delete=False); tf.write(base64.b64decode(snd[k])); tf.close()
     ogg(tf.name, '%s/sfx/%s.ogg' % (OUT, k)); os.unlink(tf.name)
 ogg(SRC + '/eng.wav', OUT + '/sfx/engine.ogg')
-for m in ['high-energy-rock', 'action-rock', 'fast-and-strong', 'battle']:
+for m in ['high-energy-rock', 'action-rock', 'fast-and-strong', 'battle', 'thrash-metal', 'burning-up']:
     ogg('%s/music/%s.mp3' % (SRC, m), '%s/music/%s.ogg' % (OUT, m), q='3', mono=False)
 
 json.dump({'cars': keep, 'tracks': tracks, 'themes': th, 'atlas': atlm, 'px': PX},

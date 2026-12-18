@@ -15,6 +15,8 @@ var align_center = true
 var font_size = 22
 var active = true
 var skip = 1
+var sub0 = ""     # small second line on item 0 (the title's feature button, web #tCity small)
+var feat = false  # item 0 is the always-red feature button (web .btn.feat)
 
 func _notification(what):
 	if what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_READY: skip = 1
@@ -56,7 +58,12 @@ func _draw():
 	for i in items.size():
 		var r = Rect2(Vector2(0, i * (bh + gap)), Vector2(bw, bh))
 		var on = i == index
-		if on and hero and i == 0:
+		if feat and i == 0:
+			slant(self, r, Color("#ff4a2e"), Color("#c41c12"))
+			if on:   # the yellow inset ring
+				var s0 = 12.0; var ring = PoolVector2Array([r.position + Vector2(s0, 0), Vector2(r.end.x, r.position.y), r.end - Vector2(s0, 0), Vector2(r.position.x, r.end.y), r.position + Vector2(s0, 0)])
+				draw_polyline(ring, Color("#ffd23f"), 2.0, true)
+		elif on and hero and i == 0:
 			slant(self, r, Color("#ff4a33"), Color("#d42a1e"))
 		elif on:
 			slant(self, r, Color("#ffcf3a"), Color("#e8a21a"))
@@ -65,6 +72,10 @@ func _draw():
 		var txt = str(items[i])
 		var tw = f.get_string_size(txt).x
 		var x = (bw - tw) * 0.5 if align_center else 22.0
-		var col = Color("#1a1a1a") if on and not (hero and i == 0) else Color(1, 1, 1)
-		draw_string(f, Vector2(x + 2, r.position.y + bh * 0.5 + font_size * 0.36 + 2), txt, Color(0, 0, 0, 0.35))
-		draw_string(f, Vector2(x, r.position.y + bh * 0.5 + font_size * 0.36), txt, col)
+		var col = Color("#1a1a1a") if on and not ((hero or feat) and i == 0) else Color(1, 1, 1)
+		var yo = -6.0 if i == 0 and sub0 != "" else 0.0
+		draw_string(f, Vector2(x + 2, r.position.y + bh * 0.5 + font_size * 0.36 + 2 + yo), txt, Color(0, 0, 0, 0.35))
+		draw_string(f, Vector2(x, r.position.y + bh * 0.5 + font_size * 0.36 + yo), txt, col)
+		if i == 0 and sub0 != "":
+			var fs = G.font("body", 11); var sw = fs.get_string_size(sub0).x
+			draw_string(fs, Vector2((bw - sw) * 0.5 if align_center else 22.0, r.position.y + bh - 7), sub0, Color(1, 1, 1, 0.9))

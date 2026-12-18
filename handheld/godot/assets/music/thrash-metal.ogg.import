@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/thrash-metal.ogg-a13e3dc16f82987b09d9af94a88ec7f3.oggstr"
+
+[deps]
+
+source_file="res://assets/music/thrash-metal.ogg"
+dest_files=[ "res://.import/thrash-metal.ogg-a13e3dc16f82987b09d9af94a88ec7f3.oggstr" ]
+
+[params]
+
+loop=true
+loop_offset=0

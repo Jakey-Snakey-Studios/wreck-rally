@@ -1,6 +1,6 @@
 # Jakey Snakey Studios For ArkOS (R36S): Install Guide
 
-Version 0.2.1, December 18, 2026. Built for ArkOS, dArkOS and ArkOS4Clone on the R36S (640x480).
+Version 0.3.0, December 18, 2026. Built for ArkOS, dArkOS and ArkOS4Clone on the R36S (640x480).
 
 ## Before You Start
 - Turn the R36S off and put the SD card in your computer. Two drives show up: **BOOT** and **EASYROMS**.
@@ -42,6 +42,16 @@ Same buttons as the web game on a gamepad.
 | L3 or R3 | Blast |
 | Start or Select | Pause |
 | Select + Start | Quit to the menu |
+
+### City Map (Pause → City Map)
+| Button | Action |
+|---|---|
+| D-Pad | Move the map |
+| A | Set a route to that street |
+| L1 / R1 | Zoom out / in |
+| X | Find Me |
+| Y | Clear Route |
+| B | Done |
 
 Button changes are one line each in `ports/wreckrally/wreckrally.gptk`.
 

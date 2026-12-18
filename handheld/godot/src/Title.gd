@@ -24,9 +24,9 @@ func _ready():
 	logo.G = G
 	ui.add_child(logo)
 	menu = preload("res://src/Menu.gd").new()
-	menu.setup(G, ["Quick Race", "How To Play", "Settings", "Close Game"], 300, 36)
-	menu.gap = 8
-	menu.rect_position = Vector2(170, 256)
+	menu.setup(G, ["Scrap City", "Quick Race", "How To Play", "Settings", "Close Game"], 300, 36)
+	menu.gap = 6; menu.feat = true; menu.sub0 = "Free Roam · Wreck Traffic · Outrun The Law"
+	menu.rect_position = Vector2(170, 240)
 	menu.connect("chosen", self, "_on_main")
 	ui.add_child(menu)
 	var foot = Label.new()
@@ -53,10 +53,11 @@ func _demo(track):
 
 func _on_main(i):
 	match i:
-		0: G.show_quick()
-		1: _open("help")
-		2: _open("settings")
-		3: G.quit_game()
+		0: G.start_race({"city": true, "tier": min(2, int(G.R.CT[G.S.car]) >> 1), "track": 1, "rivals": []})   # web #tCity
+		1: G.show_quick()
+		2: _open("help")
+		3: _open("settings")
+		4: G.quit_game()
 
 func _open(p):
 	panel = p

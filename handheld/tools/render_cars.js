@@ -14,7 +14,7 @@ const meta = JSON.parse(fs.readFileSync(WEB + '/dr/meta.json', 'utf8')), jobs = 
   const info = {};
   for (const j of jobs) {
     const m = meta[j.slug][j.st], k = 1.15 * j.l / ((m.len - 1.6) * 10), w = m.len * 10 * k, h = m.wid * 10 * k;
-    info[j.slug] = { w, h, mx: m.gx * k, wheels: m.wheels.map(q => [q[0] * k, -q[1] * k]), wr: m.wr * k };
+    info[j.slug] = { l: j.l, w, h, mx: m.gx * k, wheels: m.wheels.map(q => [q[0] * k, -q[1] * k]), wr: m.wr * k };
     for (const col of j.cols) {
       const data = await p.evaluate(async ([slug, st, col, W, H]) => {
         const ld = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s });

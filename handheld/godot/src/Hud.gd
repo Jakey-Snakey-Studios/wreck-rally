@@ -100,7 +100,14 @@ func _hudCv(me, o, sp):
 		draw_rect(Rect2(dx + q[0] * (w / 2 + 3) - 2, dy + q[1] * h * 0.3 - 4 * k, 4, 8 * k), Color("#cfd4da") if me.wh[q[2]] else Color("#e3261b"))
 	_resHub(me, x, y, r, k)
 	# position tower: on phones, the leader and the cars either side of you
-	var L = R.standings(); var rh = 17 * k; var tw = 112 * k; var tx = W - 12 - tw; var ty = 80.0
+	var L = R.standings()
+	if R.city:   # the city tower lists only cars that matter (cops, targets, racers, angry gangs) plus you, when there are any
+		var Lc = []
+		for c in R.cars:
+			if (c.alive and (c.cop or c.racer or (c.gang and R.gh.get(c.gz, 0) >= 2))) or c == me: Lc.append(c)
+		L = Lc if Lc.size() > 1 else []
+		if R.nav: R.nav.draw_gps(self)
+	var rh = 17 * k; var tw = 112 * k; var tx = W - 12 - tw; var ty = 80.0
 	var mi = L.find(me); var n = 0
 	for i in L.size():
 		if not (i == 0 or abs(i - mi) <= 1): continue
@@ -157,6 +164,9 @@ func _resHub(me, x, y, r, k):
 
 # ---------------------------------------------------------------- the minimap (render())
 func _minimap(me):
+	if R.city:
+		if R.nav: R.nav.draw_minimap(self)
+		return
 	var T = R.T; var s = mini_s; var x0 = 16.0; var y0 = 74.0
 	_rrect(Rect2(x0 - 8, y0 - 8, T.W * s + 16, T.H * s + 16), 10, Color(0, 0, 0, 0.53))
 	draw_set_transform(Vector2(x0, y0), 0, Vector2.ONE)
@@ -170,10 +180,18 @@ func _minimap(me):
 
 # ---------------------------------------------------------------- the DOM HUD (hud()) and #msg
 func _dom(me, o):
-	var st = R.standings(); var p = st.find(me) + 1
-	var ps = str(p) + ["st", "nd", "rd", "th"][min(p, 4) - 1]
 	var rt = int(max(0, R.t - 3.4)); var tm = "%d:%02d" % [rt / 60, rt % 60]
-	var lap = "Lap %d/%d · %s" % [min(R.laps, me.lap + 1), R.laps, tm]
+	var ps; var lap
+	if R.city:   # web hud(): heat in #pos, Free Roam in #lap
+		ps = "All Good"
+		if R.heat:
+			ps = "Tank Time " if R.heat >= 5 else ("Chopper " if R.heat >= 4 else "Mad ")
+			for i in R.heat: ps += "!"
+		lap = "Free Roam · " + tm
+	else:
+		var st = R.standings(); var p = st.find(me) + 1
+		ps = str(p) + ["st", "nd", "rd", "th"][min(p, 4) - 1]
+		lap = "Lap %d/%d · %s" % [min(R.laps, me.lap + 1), R.laps, tm]
 	var bw = max(f_pos.get_string_size(ps).x, f_lap.get_string_size(lap).x) + 28
 	draw_colored_polygon(PoolVector2Array([Vector2(12, 10), Vector2(12 + bw, 10), Vector2(12 + bw - 10, 50), Vector2(12, 50)]), Color(0, 0, 0, 0.67))
 	_skew(Vector2(22, 26)); _txt(f_pos, Vector2(), ps, Color("#f1ece1"))
@@ -190,7 +208,7 @@ func _dom(me, o):
 		draw_rect(Rect2(1.5 + sx, 1.5, min(9, fill - sx), 8), hc); sx += 11
 	draw_rect(Rect2(0, 0, hw, 11), Color(1, 1, 1, 0.33), false, 1.5)
 	draw_set_transform(Vector2(), 0, Vector2.ONE)
-	var cash = G.fmt(R.cash + R.kc)
+	var cash = G.fmt(R.cash + R.kc + R.bank - R.sm if R.city else R.cash + R.kc)
 	_txt(f_cash, Vector2(W / 2 + 1, 36 + 2), cash, Color(0, 0, 0), 0.5)
 	_txt(f_cash, Vector2(W / 2, 36), cash, Color("#8fdc6a"), 0.5)
 	# centre message

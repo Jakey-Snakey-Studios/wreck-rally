@@ -31,6 +31,7 @@ func skid(a0, b0):
 	_op(["skid", seg], r.grow(3))
 
 func _op(op, r):
+	if R.city and not R.T.paint_ok(r): return   # the web's T.g only stamps tiles that are on screen
 	var i0 = int(max(0, floor(r.position.x / CH))); var i1 = int(floor(r.end.x / CH))
 	var j0 = int(max(0, floor(r.position.y / CH))); var j1 = int(floor(r.end.y / CH))
 	for j in range(j0, j1 + 1):
@@ -49,6 +50,7 @@ func _mk(k):
 	var pt = Node2D.new(); pt.position = -k * CH; pt.connect("draw", self, "_paint", [ch]); vp.add_child(pt); ch.painter = pt
 	var tx = vp.get_texture(); tx.flags = Texture.FLAG_FILTER
 	var sp = Sprite.new(); sp.centered = false; sp.position = k * CH; sp.texture = tx; sp.material = pmat; paint_root.add_child(sp)
+	ch.sprite = sp
 	return ch
 
 func _paint(ch):
@@ -58,7 +60,7 @@ func _paint(ch):
 		match op[0]:
 			"skid":
 				var g = op[1]
-				ci.draw_line(g[0], g[1], sc, 4.0); ci.draw_line(g[2], g[3], sc, 4.0)
+				_tline(ci, g[0], g[1], sc, 4.0); _tline(ci, g[2], g[3], sc, 4.0)
 			"oil":
 				_ell(ci, op[1], op[2], op[2] * 0.75, op[3], Color(12 / 255.0, 10 / 255.0, 16 / 255.0, 0.6))
 				_ell(ci, op[1] + Vector2(-5, -4), op[2] * 0.5, op[2] * 0.3, 1.0, Color(120 / 255.0, 90 / 255.0, 200 / 255.0, 0.25))
@@ -76,6 +78,13 @@ func _paint(ch):
 				ci.draw_set_transform(Vector2(), 0, Vector2.ONE)
 	ch.ops.clear()
 
+# a ground tile left the web's 26-tile cache: its marks go with it
+func drop_area(r):
+	for k in chunks.keys():
+		if r.encloses(Rect2(k * CH, Vector2(CH, CH))):
+			var ch = chunks[k]
+			ch.vp.queue_free(); ch.sprite.queue_free(); chunks.erase(k); dirty.erase(k)
+
 func refresh():
 	for k in dirty:
 		var ch = chunks[k]
@@ -83,13 +92,22 @@ func refresh():
 	dirty.clear()
 	objs.update()
 
+# Godot turns a thick line into a polygon; short segments at city-scale coordinates fail to triangulate,
+# so draw them relative to their start point.
+static func _tline(ci, a, b, c, w):
+	ci.draw_set_transform(a, 0, Vector2.ONE)
+	ci.draw_line(Vector2.ZERO, b - a, c, w)
+	ci.draw_set_transform(Vector2(), 0, Vector2.ONE)
+
 func _ell(ci, c, rx, ry, rot, col):
 	if rx < 0.3 or ry < 0.3: return
 	var pts = PoolVector2Array()
 	for i in 20:
 		var a = i / 20.0 * TAU
-		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry).rotated(rot))
+		pts.append(Vector2(cos(a) * rx, sin(a) * ry).rotated(rot))
+	ci.draw_set_transform(c, 0, Vector2.ONE)   # local points: world-scale coordinates break triangulation
 	ci.draw_colored_polygon(pts, col)
+	ci.draw_set_transform(Vector2(), 0, Vector2.ONE)
 
 func _vis(x, y):
 	var vw = 320 / R.cam_z + 90; var vh = 240 / R.cam_z + 90
@@ -118,8 +136,8 @@ func _draw_objs():
 			ci.draw_line(c, c + Vector2(cos(a), sin(a)) * 13, Color("#16181b"), 3.0)
 		ci.draw_circle(c, 9, Color("#16181b")); ci.draw_arc(c, 9, 0, TAU, 20, Color("#6a7078"), 2.0)
 		ci.draw_circle(c, 3.5, Color("#ff2a1a") if sin(R.t * 14) > 0 else Color("#5a0c08"))
-	for p in R.props:
-		if _vis(p.x, p.y): _prop(ci, p)
+	for p in (R.pact if R.city else R.props):
+		if not p.dead and _vis(p.x, p.y): _prop(ci, p)
 	ci.draw_set_transform(Vector2(), 0, Vector2.ONE)
 
 # web drawGear()
@@ -137,7 +155,19 @@ func _gear(ci, c, r, rot):
 func _prop(ci, p):
 	ci.draw_set_transform(Vector2(p.x, p.y), p.a, Vector2.ONE)
 	var ty = p.ty
-	if ty == "fence":
+	if ty == "hyd":
+		ci.draw_circle(Vector2(2, 2), 7, Color(0, 0, 0, 0.33)); ci.draw_circle(Vector2(), 6.5, Color("#d6352b"))
+		ci.draw_rect(Rect2(-9, -2, 18, 4), Color("#a42218")); ci.draw_circle(Vector2(-1.5, -1.5), 2.3, Color("#ff8a7a"))
+	elif ty == "bin":
+		ci.draw_rect(Rect2(-8, -6, 20, 16), Color(0, 0, 0, 0.33)); ci.draw_rect(Rect2(-10, -8, 20, 16), Color("#2f6b3a"))
+		ci.draw_rect(Rect2(-10, -1, 20, 2), Color("#24552e")); ci.draw_rect(Rect2(-7, -5, 14, 4), Color("#1d1f23"))
+	elif ty == "bench":
+		ci.draw_rect(Rect2(-14, -2, 30, 10), Color(0, 0, 0, 0.33)); ci.draw_rect(Rect2(-15, -5, 30, 9), Color("#7a5a3a"))
+		ci.draw_rect(Rect2(-15, -1, 30, 1.5), Color("#5a3f28")); ci.draw_rect(Rect2(-13, -6, 3, 11), Color("#2a2d33")); ci.draw_rect(Rect2(10, -6, 3, 11), Color("#2a2d33"))
+	elif ty == "pump":
+		ci.draw_rect(Rect2(-10, -13, 20, 26), Color("#140d0a")); ci.draw_rect(Rect2(-8, -11, 16, 22), Color(1, 1, 1) if p.fuse >= 0 else Color("#e3261b"))
+		ci.draw_rect(Rect2(-5, -7, 10, 6), Color("#f4f4f4")); ci.draw_rect(Rect2(-5, 3, 10, 5), Color("#1d1f23"))
+	elif ty == "fence":
 		ci.draw_rect(Rect2(-10, -2, 24, 8), Color(0, 0, 0, 0.33)); ci.draw_rect(Rect2(-12, -4, 24, 8), Color("#6b4a2a"))
 		ci.draw_rect(Rect2(-12, -3, 24, 2), Color("#a9793f")); ci.draw_rect(Rect2(-12, 1, 24, 2), Color("#a9793f"))
 		ci.draw_rect(Rect2(-12, -5, 3, 10), Color("#4a2f14")); ci.draw_rect(Rect2(9, -5, 3, 10), Color("#4a2f14"))

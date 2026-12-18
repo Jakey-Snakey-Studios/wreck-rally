@@ -14,6 +14,7 @@ var sh = 50.0
 var lim = 160.0
 var grip = 1.0
 var arena = false
+var city = false
 var W = 0; var H = 0
 var cx = 0.0; var cy = 0.0
 var pads = []     # [Vector2, angle]

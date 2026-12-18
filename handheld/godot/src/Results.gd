@@ -11,6 +11,7 @@ func _enter_tree():
 	G = get_parent()
 
 static func compute(G, R, o):
+	if o.get("city", false): return compute_city(G, R, o)
 	var S = G.S; var me = R.me; var st = R.standings(); var place = st.find(me) + 1; var wreckd = R.endKind == "wreck"
 	var T = G.R.TIERS[o.tier]
 	var prize = 0 if wreckd else round(T.prize[min(place, 4) - 1] * G.R.WORLDS[o.get("world", 0)].pm * (0.5 if o.get("quick", 0) else 1.0) / 50) * 50
@@ -75,6 +76,29 @@ static func compute(G, R, o):
 	earn.append(["Total", ("-" if total < 0 else "") + G.fmt(abs(total)), total >= 0])
 	return {"head": head, "total": total, "rows": rows, "earn": earn, "lvUp": lvUp, "bp": bp, "scrap": R.scrap, "win": place == 1 and not wreckd}
 
+# web results() city branch: earnings by key, wreck bounties, the city payout cap, then XP and banking
+static func compute_city(G, R, o):
+	var S = G.S; var wreckd = R.endKind == "wreck"
+	var kb = R.kc; var raw = R.cash + kb; var C = R.cityCap()
+	var pay = round((C + (raw - C) * 0.25) / 10) * 10 if raw > C else raw
+	var capCut = raw - pay
+	var netV = pay + R.bank - R.sm
+	var earn = []
+	for k in R.gainK:
+		if R.gain[k]: earn.append([k, G.fmt(R.gain[k]), true])
+	if kb: earn.append(["Wreck Bounties × %d" % R.kills, G.fmt(kb), true])
+	if capCut > 0: earn.append(["City Payout Cap (Over %s Pays 25%%)" % G.fmt(C), "-" + G.fmt(capCut), false])
+	var xp = 25 + R.kx + int(R.dist / 4000)
+	var lvUp = false
+	S.xp += xp
+	while S.xp >= 100 * S.lvl:
+		S.xp -= 100 * S.lvl; S.lvl += 1; lvUp = true
+	earn.push_front(["Driver XP" + (" · Level %d" % S.lvl if lvUp else ""), "+%d" % xp, false])
+	earn.append(["Total This Visit", ("-" if netV < 0 else "") + G.fmt(abs(netV)), true])
+	S.money += pay; S.races += 1; S.wrecks += R.kills
+	G.store()
+	return {"head": "Wrecked" if wreckd else "Left Town", "total": netV, "rows": [], "earn": earn, "lvUp": lvUp, "bp": null, "scrap": 0, "win": false, "city": true}
+
 class PriceSort:
 	var C
 	func _init(c): C = c
@@ -88,7 +112,10 @@ func _ready():
 func _process(dt):
 	shown += dt
 	if shown > 0.4 and (Input.is_action_just_pressed("accept") or Input.is_action_just_pressed("back")):
-		G.sfx("click", -6.0); G.show_quick(); return
+		G.sfx("click", -6.0)
+		if res.get("city", false): G.show_title()
+		else: G.show_quick()
+		return
 	update()
 
 func _draw():
@@ -118,12 +145,13 @@ func _draw():
 		txt(f("body", 12), Vector2(202, y + 29), r.st, MUT)
 		y += 38
 	# earnings
-	panel(Rect2(366, 58, 266, 414))
+	var ex = 164.0 if res.rows.empty() else 366.0   # the city report has no standings column
+	panel(Rect2(ex, 58, 632 - ex, 414))
 	var ey = 80.0; var fe = f("body", 15)
 	for e in res.earn:
-		var last = e[0] == "Total"
-		if last: draw_line(Vector2(374, ey - 16), Vector2(624, ey - 16), Color(1, 1, 1, 0.15), 1.0)
-		txt(f("title", 15) if last else fe, Vector2(376, ey), e[0], INK if last else MUT)
+		var last = e[0] == "Total" or e[0] == "Total This Visit"
+		if last: draw_line(Vector2(ex + 8, ey - 16), Vector2(624, ey - 16), Color(1, 1, 1, 0.15), 1.0)
+		txt(f("title", 15) if last else fe, Vector2(ex + 10, ey), e[0], INK if last else MUT)
 		txt(f("title", 15) if last else fe, Vector2(622, ey), e[1], CASH if e[2] else INK, 1.0)
 		ey += 24
 	if res.bp != null:

@@ -26,7 +26,9 @@ func _ready():
 		mul = Node2D.new(); var mm = CanvasItemMaterial.new(); mm.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL; mul.material = mm
 		mul.connect("draw", self, "_d_mul", [mul]); add_child(mul)
 	glow = Node2D.new(); glow.material = add_mat; glow.connect("draw", self, "_d_glow", [glow]); add_child(glow)
-	over = Node2D.new(); over.connect("draw", self, "_d_over", [over]); add_child(over)
+	over = Node2D.new(); over.connect("draw", self, "_d_over", [over])
+	if R.city: R.call_deferred("add_child", over)   # pops go above drawCity() in the city render
+	else: add_child(over)
 	lamp = Node2D.new(); lamp.material = add_mat; lamp.connect("draw", self, "_d_lamp", [lamp]); add_child(lamp)
 	fnt_pop = R.G.font("title", 16, 0); fnt_pop_s = R.G.font("title", 12, 0)
 
@@ -34,6 +36,7 @@ func _vis(x, y):
 	return abs(x - R.cam_x) < 320 / R.cam_z + 90 and abs(y - R.cam_y) < 240 / R.cam_z + 90
 
 func refresh():
+	if R.city: amb = Color(R.T.th.amb)   # worldUpdate() eases the city's ambient between weather and districts
 	_build()
 	if vp:
 		var z = R.cam_z
@@ -50,12 +53,12 @@ func _build():
 		var ca = cos(c.a); var sa = sin(c.a)
 		var hx = c.x + ca * c.l * 0.5; var hy = c.y + sa * c.l * 0.5; var bx = c.x - ca * c.l * 0.55; var by = c.y - sa * c.l * 0.55
 		if c.alive:
-			if c.dent[0] < 0.5: CN.append([hx, hy, c.a])
+			if c.dent[0] < 0.5 and not c.parked: CN.append([hx, hy, c.a])
 			if c.brk: LT.append([bx, by, 30, "#ff2a1a", 0.7])
 			if c.tbOn: LT.append([bx, by, 72 if c.player else 44, "#ffb04a" if c.player else "#7fc8ff", 0.9 if c.player else 0.7])
 			if c.mfl > 0:
 				c.mfl -= 1 / 60.0
-				LT.append([hx + (ca * 30 if c.player else 0.0), hy + (sa * 30 if c.player else 0.0), 140 * (0.85 + randf() * 0.3) if c.player else 70.0,
+				LT.append([hx + (ca * 30 if c.player else 0.0), hy + (sa * 30 if c.player else 0.0), (175 if R.city else 140) * (0.85 + randf() * 0.3) if c.player else 70.0,
 					"#ffd27a" if c.player else "#ff8a4a", (1.0 if c.player else 0.6) * c.mfl / 0.07])
 			if c.hp < c.maxHp * 0.2: LT.append([c.x, c.y, 60, "#ff8a2a", 0.5])
 		elif c.burn > 0: LT.append([c.x, c.y, 90, "#ff8a2a", 0.5 + R.rnd(0.2)])
@@ -71,15 +74,21 @@ func _build():
 		h.t -= 1 / 60.0
 		if h.t > 0:
 			hk.append(h)
-			if _vis(h.x, h.y): LT.append([h.x, h.y, 60 * h.k, h.c, h.t / 0.11 * 1.1])
+			if _vis(h.x, h.y): LT.append([h.x, h.y, (78 if R.city else 60) * h.k, h.c, h.t / 0.11 * 1.1])
 	R.hl = hk
 	for f in R.fires: LT.append([f.x, f.y, 44, "#ff8a2a", 0.6])
+	if R.city:   # street lamps and building neon (the city is always night)
+		var vw = 320 / R.cam_z; var vh = 240 / R.cam_z
+		for l in R.cr.q_lamps(R.cam_x - vw, R.cam_y - vh, R.cam_x + vw, R.cam_y + vh):
+			if not l.has("down"): LT.append([l.x, l.y, 105, "#ffd9a0", 0.6])
+		if R.cdraw and R.cdraw.has_method("neon_lights"):
+			for q in R.cdraw.neon_lights(R.cam_x - vw, R.cam_y - vh, R.cam_x + vw, R.cam_y + vh): LT.append([q[0], q[1], 95, q[2], 0.55])
 	var n = 0
 	for b in R.bul:
 		if n >= 40: break
 		if not _vis(b.x, b.y): continue
 		n += 1
-		LT.append([b.x, b.y, 40 * b.w if b.own.player else 22.0, (b.col if b.col != "" else "#ffd27a") if b.own.player else "#ff7a4a", 0.6 if b.own.player else 0.3])
+		LT.append([b.x, b.y, 40 * b.w * (1.4 if R.city else 1.0) if b.own.player else 22.0, (b.col if b.col != "" else "#ffd27a") if b.own.player else "#ff7a4a", 0.6 if b.own.player else 0.3])
 	for q in R.rings:
 		if q.t > 0 and q.c != "" and _vis(q.x, q.y): LT.append([q.x, q.y, min(140, q.R * 3.2), q.c.substr(0, 7), min(1, 1.2 * q.t / q.m)])
 	for p in R.pk:
@@ -99,9 +108,10 @@ func _near(a, b):
 
 func _cone(ci, x, y, a, ln, c, al):
 	var c0 = Color(c); c0.a = al; var c1 = Color(c0.r, c0.g, c0.b, 0)
-	var tr = Transform2D(a, Vector2(x, y))
-	ci.draw_polygon(PoolVector2Array([tr.xform(Vector2(0, -7)), tr.xform(Vector2(ln, -ln * 0.3)), tr.xform(Vector2(ln, ln * 0.3)), tr.xform(Vector2(0, 7))]),
+	ci.draw_set_transform(Vector2(x, y), a, Vector2.ONE)
+	ci.draw_polygon(PoolVector2Array([Vector2(0, -7), Vector2(ln, -ln * 0.3), Vector2(ln, ln * 0.3), Vector2(0, 7)]),
 		PoolColorArray([c0, c1, c1, c0]))
+	ci.draw_set_transform(Vector2(), 0, Vector2.ONE)
 
 # light map: ambient fill, then white light added
 func _d_lm(ci):

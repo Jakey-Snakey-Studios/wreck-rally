@@ -123,7 +123,7 @@ func _d_bul(ci):
 			var c = Color(1, 1, 1) if ps else (col("#ff3a2a") if b.hot else (col(b.col) if b.col != "" else (col("#ffae20") if b.own.player else col("#ff4a2a"))))
 			c.a = 1.0 if ps else 0.5
 			var k = (0.018 if ps else 0.04) * (1.5 if b.own.player else 1.0) * min(1, 0.35 + b.age * 9)
-			ci.draw_line(Vector2(b.x, b.y), Vector2(b.x - b.vx * k, b.y - b.vy * k), c, (2.6 if ps else 8.0) * w)
+			_tline(ci, Vector2(b.x, b.y), Vector2(b.x - b.vx * k, b.y - b.vy * k), c, (2.6 if ps else 8.0) * w)
 	for b in R.bul:
 		var w = b.w * 11
 		var gc = col(b.col if b.col != "" else "#ffd27a") if b.own.player else col("#ff7a4a")
@@ -154,13 +154,22 @@ func _d_blastA(ci):
 		ci.draw_arc(p, r, 0, TAU, 64, Color(0.9, 0.98, 1, 1 - k), 14 * (1 - k) + 2)
 		ci.draw_arc(p, max(1, r - 10), 0, TAU, 64, Color(0.5, 0.91, 1, (1 - k) * 0.6), 30 * (1 - k) + 4)
 
+# thick lines become polygons in Godot: draw short ones relative to their start so city-scale coordinates triangulate
+static func _tline(ci, a, b, c, w):
+	ci.draw_set_transform(a, 0, Vector2.ONE)
+	ci.draw_line(Vector2.ZERO, b - a, c, w)
+	ci.draw_set_transform(Vector2(), 0, Vector2.ONE)
+
 func _ring(ci, c, r0, r1, colr):
 	if r1 <= 0 or r1 - r0 < 0.5: return
 	var n = 48
+	ci.draw_set_transform(c, 0, Vector2.ONE)   # local points: world-scale coordinates break triangulation
+	var o = Vector2.ZERO
 	for i in n:
 		var u0 = Vector2(cos(i * TAU / n), sin(i * TAU / n)); var u1 = Vector2(cos((i + 1) * TAU / n), sin((i + 1) * TAU / n))
-		if r0 < 0.5: ci.draw_colored_polygon(PoolVector2Array([c, c + u1 * r1, c + u0 * r1]), colr)
-		else: ci.draw_colored_polygon(PoolVector2Array([c + u0 * r0, c + u1 * r0, c + u1 * r1, c + u0 * r1]), colr)
+		if r0 < 0.5: ci.draw_colored_polygon(PoolVector2Array([o, u1 * r1, u0 * r1]), colr)
+		else: ci.draw_colored_polygon(PoolVector2Array([u0 * r0, u1 * r0, u1 * r1, u0 * r1]), colr)
+	ci.draw_set_transform(Vector2(), 0, Vector2.ONE)
 
 # ---------------------------------------------------------------- rockets
 func _d_rk(ci):
@@ -178,7 +187,7 @@ func _d_parts(ci):
 		if p.t == 2 or not _vis(p.x, p.y): continue
 		var f = clamp(p.l / p.m, 0, 1)
 		if p.t == 0:
-			ci.draw_line(Vector2(p.x, p.y), Vector2(p.x - p.vx * 0.03, p.y - p.vy * 0.03), ca(p.c, f), 2.0)
+			_tline(ci, Vector2(p.x, p.y), Vector2(p.x - p.vx * 0.03, p.y - p.vy * 0.03), ca(p.c, f), 2.0)
 		elif p.t == 1:
 			var q = ceil(f * 5) / 5.0; var rr = p.s * (1 + (1 - q) * 2.2)
 			if p.c == "#1c1c1c" or p.c == "#8a8a8a":

@@ -19,6 +19,10 @@ var fxl; var world; var lights; var carl
 var input = {}; var ai_drive = false; var scrap = 0   # filled by RaceScreen each frame: st, gas, brk, tb, fire, mine, rk, sp, aoe, hb
 var msg = ""; var msg_t = 0.0; var msg_p = 0; var msg_cls = ""
 var eng: AudioStreamPlayer; var skp: AudioStreamPlayer
+# Scrap City (web R.heat, R.heatT, R.pedK, R.zone, R.gain, R.bank, R.sm, R.farm, R.jumpR)
+var city = false; var cr = null; var peds = null; var nav = null; var cdraw = null
+var heat = 0; var heatT = 0.0; var cvk = 0; var pedK = 0; var zone = null; var gain = {}; var gainK = []; var bank = 0.0; var sm = 0.0; var farm = {}; var jumpR = null; var capSaid = false
+var pact = []; var pgr = {}; var pactT = 0.0; var gh = {}
 
 func rnd(a = 1.0, b = null):
 	if b == null: return randf() * a
@@ -37,19 +41,46 @@ func fmt(n):
 
 # ------------------------------------------------------------------ startRace()
 func setup(main, offer):
-	G = main; o = offer; demo = o.get("demo", false)
-	T = preload("res://src/Track.gd").new(); add_child(T); T.build(G, o.track)
+	G = main; o = offer; demo = o.get("demo", false); city = o.get("city", false)
+	if city:
+		T = preload("res://src/City.gd").new(); add_child(T); T.build(G, self)
+	else:
+		T = preload("res://src/Track.gd").new(); add_child(T); T.build(G, o.track)
 	world = preload("res://src/World.gd").new(); world.R = self; add_child(world)        # ground decals, props, pickups, mines
+	if city:
+		nav = preload("res://src/CityNav.gd").new(); add_child(nav); nav.setup(self, T.C)        # route arrows (routeDraw)
+		cr = preload("res://src/CityRun.gd").new(); add_child(cr); cr.setup(self)        # traffic lights (lightsDraw)
 	carl = Node2D.new(); add_child(carl)
 	fxl = preload("res://src/Fx.gd").new(); fxl.R = self; add_child(fxl)                 # bullets, particles, explosions, rings, pops
+	if city:
+		peds = preload("res://src/Peds.gd").new(); add_child(peds); peds.setup(self, T.C)
 	lights = preload("res://src/Lights.gd").new(); lights.R = self; add_child(lights)
-	laps = 99 if demo else max(1, int(T.def.get("laps", 3)) - 1)    # raceLaps()
+	if city:   # drawCity() comes after the light pass in the web render(); the HUD sits above it in its own layer
+		cdraw = preload("res://src/CityDraw.gd").new(); add_child(cdraw); cdraw.setup(self, T.C)
+	laps = 99 if demo else (int(1e9) if city else max(1, int(T.def.get("laps", 3)) - 1))    # raceLaps()
 	count = 0.0 if demo else 3.4
 	for di in o.rivals: cars.append(mkAI(di, o.tier))
+	if city: cr.start_cars()
 	me = mkPlayer(); cars.append(me)
 	if not demo:
 		var t0 = G.carSp(G.save_car())
 		me.spT = t0; me.spN = 1e9; me.spCD = 0; me.spMax = G.R.SPCD[t0]
+	if city:
+		for c in cars: cr.place(c)
+	else: _place_grid()
+	if not demo and not city: _market()
+	for c in cars:
+		carl.add_child(c); c.sync()
+	if city: _city_props()
+	else: _track_props()
+	var f = me
+	cam_x = f.x; cam_y = f.y; cam_z = 0.9
+	if not demo:
+		say(T.def.name, 1.6)
+		eng = AudioStreamPlayer.new(); var es = G.stream("engine"); es.loop = true; eng.stream = es; eng.bus = "SFX"; eng.volume_db = -14.0; add_child(eng); eng.play()
+		skp = AudioStreamPlayer.new(); var ss = G.stream("skid"); ss.loop = true; skp.stream = ss; skp.bus = "SFX"; skp.volume_db = -80.0; add_child(skp); skp.play()
+
+func _place_grid():
 	for k in cars.size():
 		var c = cars[k]
 		var i = T.N - 3 - k * 2
@@ -57,7 +88,9 @@ func setup(main, offer):
 		var lat = (1 if k % 2 else -1) * T.hw * 0.4
 		var p = T.lat_pt(i, lat)
 		c.x = p.x; c.y = p.y; c.a = T.ang(i); c.seg = i; c.locate(false)
-	if not demo:   # the pre-race market (web startRace)
+
+func _market():   # the pre-race market (web startRace)
+	if true:
 		var mk = o.get("mk", {})
 		if mk.get("fuel", 0):
 			me.spd *= 1.12; me.acc *= 1.12
@@ -67,8 +100,21 @@ func setup(main, offer):
 			for c in cars:
 				if c.drv == o.fav and not c.player:
 					c.hp = c.maxHp * 0.5; c.dent = [0.5, 0.3, 0.4, 0.3]; break
-	for c in cars:
-		carl.add_child(c); c.sync()
+
+# the arena half of startRace() for the city: props, oil and pickups at roadPt()
+func _city_props():
+	var kinds = ["tire", "cone", "crate", "barrel", "barrel", "tire", "crate", "barrel"]
+	for k in 11:
+		var ty = pick(kinds); var n = 4 if ty == "cone" else 3 + randi() % 3; var c = cr.roadPt()
+		for j in n: props.append(mkProp(ty, c.x + rnd(-24, 24), c.y + rnd(-24, 24)))
+	for k in 4:
+		var c = cr.roadPt(); var rr = rnd(26, 38); oil.append({"x": c.x, "y": c.y, "r": rr}); world.add_oil(c.x, c.y, rr)
+	var pt = ["cash", "box", "cash", "box", "fix", "fix", "ammo", "ammo", "nitro", "box"]
+	for k in pt.size():
+		var c = cr.roadPt()
+		pk.append({"x": c.x, "y": c.y, "ty": pt[k], "rt": 0.0, "v": 100 * (o.tier + 1) * pick([1, 1, 2, 3])})
+
+func _track_props():
 	for f in T.fences: props.append(mkProp("fence", f[0].x, f[0].y, f[1]))
 	var kinds = ["barrel", "barrel", "barrel", "crate", "tire"] if T.def.get("barrels", 0) else ["tire", "cone", "crate", "barrel", "barrel", "tire", "crate", "barrel"]
 	for k in 15:
@@ -87,12 +133,30 @@ func setup(main, offer):
 		for k in 4:
 			var c = _at(int(floor(((k + 0.5) / 4.0 + rnd(-0.08, 0.08)) * T.N + T.N)) % T.N, rnd(-0.7, 0.7) * T.hw)
 			pk.append({"x": c.x, "y": c.y, "ty": "part", "rt": 0.0, "once": 1, "v": 0})
-	var f = me
-	cam_x = f.x; cam_y = f.y; cam_z = 0.9
-	if not demo:
-		say(T.def.name, 1.6)
-		eng = AudioStreamPlayer.new(); var es = G.stream("engine"); es.loop = true; eng.stream = es; eng.bus = "SFX"; eng.volume_db = -14.0; add_child(eng); eng.play()
-		skp = AudioStreamPlayer.new(); var ss = G.stream("skid"); ss.loop = true; skp.stream = ss; skp.bus = "SFX"; skp.volume_db = -80.0; add_child(skp); skp.play()
+
+func add_car(c):
+	cars.append(c); carl.add_child(c); c.sync()
+func drop_car(c):
+	dead.erase(c); fin.erase(c)
+	if c.get_parent(): c.queue_free()
+	if c == td_car(): td = null
+func td_car(): return td.c if td != null else null
+
+# web dimin(): diminishing returns per visit
+func dimin(k):
+	if not city: return 1.0
+	farm[k] = farm.get(k, 0) + 1
+	return max(0.2, 1.0 / (1 + 0.12 * (farm[k] - 1)))
+func cityCap(): return 8000 * (1 + G.S.get("wd", {}).get("cur", 0)) if typeof(G.S.get("wd")) == TYPE_DICTIONARY else 8000
+# web cg(): the per-visit earnings table (banked money is paid straight into the save and counted in bank)
+func cg(k, v, b = false):
+	if not city or not v: return
+	if not capSaid and cash + kc > cityCap():
+		capSaid = true; say("City Payout Cap Hit: Extra Cash Pays 25%", 2.2, "", 1)
+	if not gain.has(k): gainK.append(k)
+	gain[k] = gain.get(k, 0) + v
+	if b: bank += v
+func grng(): return 1.5 if city else 1.2
 
 func _at(i, lat): return T.lat_pt(i, lat)
 
@@ -174,8 +238,16 @@ func frame(dt):
 		msg_t -= dt
 		if msg_t <= 0:
 			msg = ""; msg_p = 0
-	for c in cars: c.sync()
-	world.refresh(); fxl.refresh(); lights.refresh()
+	for c in cars:
+		if c.parked and c.synced and c.resting(): continue   # an untouched parked car looks the same as last frame
+		c.sync(); c.synced = true
+	if city:
+		T.tiles_step(); T.update()
+		cr.refresh(); peds.refresh(); nav.refresh()
+		cdraw.refresh()
+	world.refresh()
+	fxl.refresh()
+	lights.refresh()
 
 func tick(dt):
 	t += dt
@@ -187,7 +259,9 @@ func tick(dt):
 			else:
 				say("GO!", 0.9, "good", 4); sfx("go", 0.85, 1, 0.3)
 	var go = count <= 0
+	if city: _car_grid()
 	for c in cars:
+		if c.parked and c.resting(): continue
 		if c.alive:
 			if not go:
 				c.thr = 0; c.steer = 0; c.tb = 0
@@ -195,26 +269,34 @@ func tick(dt):
 				c.stall -= dt; c.thr = 0; c.tb = 0; c.steer *= 0.9
 				if randf() < dt * 14: part(0, c.x + rnd(-12, 12), c.y + rnd(-12, 12), rnd(-60, 60), rnd(-60, 60), 0.25, 2, "#7fd0ff")
 			elif c.player and not demo and not ai_drive: human(c, dt)
-			else: ai(c, dt)
+			else:
+				ai(c, dt)
 		c.step(dt)
-	for i in cars.size():
-		for j in range(i + 1, cars.size()): collide(cars[i], cars[j])
+		if c.parked and c.alive and abs(c.vx) < 0.5 and abs(c.vy) < 0.5 and abs(c.av) < 0.02:   # settled (as props settle)
+			c.vx = 0.0; c.vy = 0.0; c.av = 0.0
+	if city: _collide_grid()
+	else:
+		for i in cars.size():
+			for j in range(i + 1, cars.size()): collide(cars[i], cars[j])
 	if resp.size():
 		var keep = []
 		for q in resp:
 			var clear = true
-			for c in cars:
+			for c in (near_cars(q.p.x, q.p.y) if city else cars):
 				if c.alive and pow(c.x - q.p.x, 2) + pow(c.y - q.p.y, 2) < 110 * 110: clear = false
 			if t >= q.t and clear:
 				props.append(q.p)
 				if vol(q.p.x, q.p.y) > 0.2: sparks(q.p.x, q.p.y, 6)
 			else: keep.append(q)
 		resp = keep
-	for p in props:
+	if city: _prop_act(dt)
+	pmov = 0
+	for p in (pact if city else props):
 		if p.dead: continue
 		if p.ox == null:
 			p.ox = p.x; p.oy = p.y
 		if p.fuse < 0 and not p.vx and not p.vy and not p.av: continue
+		pmov += 1
 		p.x += p.vx * dt; p.y += p.vy * dt; var f = exp(-2.6 * dt); p.vx *= f; p.vy *= f; p.a += p.av * dt; p.av *= f
 		if abs(p.vx) < 0.5 and abs(p.vy) < 0.5 and abs(p.av) < 0.02:
 			p.vx = 0.0; p.vy = 0.0; p.av = 0.0
@@ -226,11 +308,19 @@ func tick(dt):
 					var q = p.duplicate(); q.x = p.ox; q.y = p.oy; q.vx = 0.0; q.vy = 0.0; q.av = 0.0; q.fuse = -1.0; q.hp = 1 if p.ty == "barrel" else 2; q.dead = false; q.src = null
 					resp.append({"p": q, "t": t + rnd(14, 20)})
 				boom(p.x, p.y, 1.8 if p.ty == "pump" else 1.3, p.src, true)
-	for c in cars: carProps(c)
+	if city: _prop_grid()
+	for c in cars:
+		if city and pmov == 0 and c.resting(): continue   # nothing can touch a still car while every prop is still
+		carProps(c)
 	var live = []
 	for p in props:
 		if not p.dead: live.append(p)
 	props = live
+	if city:
+		live = []
+		for p in pact:
+			if not p.dead: live.append(p)
+		pact = live
 	chainUpdate(dt)
 	_bullets(dt)
 	# rockets
@@ -249,7 +339,7 @@ func tick(dt):
 			if c == rr.own: continue
 			if pow(c.x - rr.x, 2) + pow(c.y - rr.y, 2) < pow(c.l * 0.5 + 5, 2):
 				rr.dead = true; break
-		if rr.l <= 0: rr.dead = true
+		if rr.l <= 0 or (city and T.inBlock(rr.x, rr.y)): rr.dead = true
 		if rr.dead:
 			secK = 0.6 if rr.own and rr.own.player else 1.0; boom(rr.x, rr.y, 1, rr.own); secK = 1.0
 	rkt = _alive(rkt)
@@ -310,10 +400,13 @@ func tick(dt):
 		var left = 0
 		for c in cars:
 			if c.alive and not c.player: left += 1
+		if city:
+			if go and not demo: cr.step(dt)
 		if not me.alive: end("wreck", 2.4, "Wrecked")
+		elif city: pass
 		elif left == 0: end("sweep", 2, "Clean Sweep")
 		elif me.fin: end("fin", 1.6, "Finish")
-		if go and me.alive:
+		if go and me.alive and not T.arena:
 			var h = T.TN[me.seg]
 			if me.vx * h.x + me.vy * h.y < -60:
 				wrongT += dt
@@ -321,12 +414,76 @@ func tick(dt):
 			else: wrongT = 0
 		var pp = prog(me)
 		for c in cars:
-			if not c.player: c.rb = clamp(1 - (prog(c) - pp) / T.N * 0.5, 0.95, 1.08)
+			if not c.player and not T.arena: c.rb = clamp(1 - (prog(c) - pp) / T.N * 0.5, 0.95, 1.08)
 	else:
 		over -= dt
 		if over <= 0:
 			done = true; emit_signal("finished"); return
 	_camera(dt)
+
+# The city holds about 5,000 props (pumps, block props, street furniture). The web checks them through a 200 px grid
+# (propGrid/nearProps); here the grid is built each tick from the props within 2,600 of the player, a list refreshed
+# twice a second (cars farther out than that are despawned or parked).
+func _prop_act(dt):
+	pactT -= dt
+	if pactT > 0: return
+	pactT = 0.5; pact = []
+	for p in props:
+		if not p.dead and abs(p.x - me.x) < 2600 and abs(p.y - me.y) < 2600: pact.append(p)
+func _prop_grid():
+	pgr = {}
+	for p in pact:
+		if p.dead: continue
+		var k = Vector2(floor(p.x / 200), floor(p.y / 200))
+		if pgr.has(k): pgr[k].append(p)
+		else: pgr[k] = [p]
+func near_props(c):
+	if not city: return props
+	var ix = floor(c.x / 200); var iy = floor(c.y / 200); var o2 = []
+	for gx in range(ix - 1, ix + 2):
+		for gy in range(iy - 1, iy + 2):
+			var a = pgr.get(Vector2(gx, gy))
+			if a: o2 += a
+	return o2
+
+# collide() only acts on cars closer than A.l + B.l (at most 164 px for two buses), so in the city each car is
+# checked against the cars in its own and the neighbouring 200 px cells, not against all of them
+# per tick: the cars by 200 px cell, and the ones that can move (all but untouched parked cars)
+var cgr = {}; var moving = []; var pmov = 0
+func _car_grid():
+	cgr = {}; moving = []
+	for c in cars:
+		var k = Vector2(floor(c.x / 200), floor(c.y / 200))
+		if cgr.has(k): cgr[k].append(c)
+		else: cgr[k] = [c]
+		if c.alive and not c.resting(): moving.append(c)
+# cars within 200 px of (x, y), in the cars' order within each cell (the web's loops find the first match in R.cars order;
+# this keeps it within a cell, which is what matters for the 95 px follow check)
+func near_cars(x, y):
+	var o2 = []; var kx = floor(x / 200); var ky = floor(y / 200)
+	for gx in range(kx - 1, kx + 2):
+		for gy in range(ky - 1, ky + 2):
+			var a = cgr.get(Vector2(gx, gy))
+			if a: o2 += a
+	return o2
+
+func _collide_grid():
+	var g = {}
+	for i in cars.size():
+		var c = cars[i]; var k = Vector2(floor(c.x / 200), floor(c.y / 200))
+		if g.has(k): g[k].append(i)
+		else: g[k] = [i]
+	for i in cars.size():
+		var A = cars[i]; var ra = A.resting(); var kx = floor(A.x / 200); var ky = floor(A.y / 200)
+		for gx in range(kx - 1, kx + 2):
+			for gy in range(ky - 1, ky + 2):
+				var cell = g.get(Vector2(gx, gy))
+				if cell == null: continue
+				for j in cell:
+					if j <= i: continue
+					var B = cars[j]
+					if ra and B.resting(): continue   # two untouched parked cars never move into each other
+					collide(A, B)
 
 func _alive(arr):
 	var k = []
@@ -358,7 +515,7 @@ func _camera(dt):
 		mi += ((((1.0 if t - gunT < 0.5 else 0.7) if near else 0.0) + (0.3 if me.tbOn or me.dboost > 0 else 0.0)) - mi) * min(1, dt * 1.5)
 	var sp = Vector2(f.vx, f.vy).length(); var k = min(1, dt * 3.6)
 	var tdc = td.c if td != null and td.t > 0 else null
-	var la = 0.31; var fw = f.vx * cos(f.a) + f.vy * sin(f.a); var hx = cos(f.a) * fw; var hy = sin(f.a) * fw
+	var la = 0.38 if city else 0.31; var fw = f.vx * cos(f.a) + f.vy * sin(f.a); var hx = cos(f.a) * fw; var hy = sin(f.a) * fw
 	var lx = (f.vx * 0.35 + hx * 0.65) * la; var ly = (f.vy * 0.35 + hy * 0.65) * la
 	if cam_lx == null:
 		cam_lx = lx; cam_ly = ly
@@ -416,7 +573,7 @@ func human(c, dt):
 	if not fir and auto_on and c.ammo > 0:
 		aim(c)
 		var tg = c._tg
-		if tg and pow(tg.x - c.x, 2) + pow(tg.y - c.y, 2) < pow(220 * 1.2, 2):
+		if tg and pow(tg.x - c.x, 2) + pow(tg.y - c.y, 2) < pow(220 * grng(), 2):
 			fir = true; c.afT = t
 	if fir and c.ammo > 0 and c.ft <= 0: shoot(c)
 	if not fir and c.spinV: c.spinV = max(0, c.spinV - dt * 1.2)
@@ -425,7 +582,7 @@ func human(c, dt):
 		var tg = c._tg
 		if tg and tg.alive:
 			var dd = pow(tg.x - c.x, 2) + pow(tg.y - c.y, 2)
-			aRk = dd < pow(240 * 1.2, 2) and dd > 60 * 60; aSp = dd < 260 * 260
+			aRk = dd < 240 * 240 * pow(grng(), 2) and dd > 60 * 60; aSp = dd < 260 * 260
 		for q in cars:
 			if q == c or not q.alive: continue
 			var dx = q.x - c.x; var dy = q.y - c.y
@@ -446,30 +603,37 @@ func human(c, dt):
 
 # ------------------------------------------------------------------ web ai() for race tracks
 func ai(c, dt):
-	if not demo and me.alive:
+	if not c.civ and not c.cop and not c.parked and not c.junk and not demo and me.alive:
 		if c.aoeCD == null: c.aoeCD = rnd(3, 8)
 		if c.aoeCD > 0: c.aoeCD -= dt
 		elif pow(c.x - me.x, 2) + pow(c.y - me.y, 2) < 140 * 140 and randf() < 0.04:
 			shockwave(c); c.aoeCD = rnd(7, 11)
+	if c.parked:
+		c.thr = 0; c.steer = 0; c.tb = 0; return
 	var A = c.ai; var sp = Vector2(c.vx, c.vy).length()
-	if not demo and me.alive and not me.fin:
+	if not c.civ and not c.cop and not c.gang and not T.arena and not demo and me.alive and not me.fin:
 		var gap = prog(me) - prog(c); var f = clamp(gap / (T.N * 0.2), -1, 1); var tg = 1 + 0.17 * f if f > 0 else 1 + 0.04 * f
 		c.rb += (tg - c.rb) * min(1, dt * 0.8)
-	var look = 4 + int(sp / 60); var p = T.P[(c.seg + look) % T.N]; var q = T.TN[(c.seg + look * 2) % T.N]; var h = T.TN[c.seg]
-	A.lt -= dt
-	if A.lt <= 0:
-		A.lane = rnd(-0.6, 0.6) * T.hw; A.lt = rnd(1.5, 4)
-	A.lc += (A.lane - A.lc) * min(1, dt * 1.2)
-	if A.block and me.alive and not demo:
-		var dp = prog(c) - prog(me)
-		if dp > 0 and dp < 14:
-			var hh = T.P[c.seg]; var ht = T.TN[c.seg]; var ml = (me.x - hh.x) * (-ht.y) + (me.y - hh.y) * ht.x
-			A.lc += (clamp(ml, -T.hw * 0.7, T.hw * 0.7) - A.lc) * min(1, dt * 3)
-	var pt = T.TN[(c.seg + look) % T.N]
-	var tx = p.x - pt.y * A.lc; var ty = p.y + pt.x * A.lc
-	var want = c.spd * (1 - clamp(abs(angN(atan2(q.y, q.x) - atan2(h.y, h.x))) - 0.3, 0, 1) * 0.45 * A.care)
-	if c.fin: want *= 0.5
-	if (A.ram or A.hate) and not (A.has("kd") and A.hate):
+	var tx = 0.0; var ty = 0.0; var want = c.spd
+	if T.city:
+		var r3 = _ai_city(c, A)
+		tx = r3[0]; ty = r3[1]; want = r3[2]
+	else:
+		var look = 4 + int(sp / 60); var p = T.P[(c.seg + look) % T.N]; var q = T.TN[(c.seg + look * 2) % T.N]; var h = T.TN[c.seg]
+		A.lt -= dt
+		if A.lt <= 0:
+			A.lane = rnd(-0.6, 0.6) * T.hw; A.lt = rnd(1.5, 4)
+		A.lc += (A.lane - A.lc) * min(1, dt * 1.2)
+		if A.block and me.alive and not demo:
+			var dp = prog(c) - prog(me)
+			if dp > 0 and dp < 14:
+				var hh = T.P[c.seg]; var ht = T.TN[c.seg]; var ml = (me.x - hh.x) * (-ht.y) + (me.y - hh.y) * ht.x
+				A.lc += (clamp(ml, -T.hw * 0.7, T.hw * 0.7) - A.lc) * min(1, dt * 3)
+		var pt = T.TN[(c.seg + look) % T.N]
+		tx = p.x - pt.y * A.lc; ty = p.y + pt.x * A.lc
+		want = c.spd * (1 - clamp(abs(angN(atan2(q.y, q.x) - atan2(h.y, h.x))) - 0.3, 0, 1) * 0.45 * A.care)
+		if c.fin: want *= 0.5
+	if not T.arena and (A.ram or A.hate) and not (A.has("kd") and A.hate):
 		var tg = me if A.hate and me.alive else null
 		if not tg and A.ram:
 			for oc in cars:
@@ -480,13 +644,20 @@ func ai(c, dt):
 			if dx * dx + dy * dy < 280 * 280 and abs(angN(atan2(dy, dx) - c.a)) < 1.1:
 				tx = tx * 0.3 + (tg.x + tg.vx * 0.2) * 0.7; ty = ty * 0.3 + (tg.y + tg.vy * 0.2) * 0.7
 	A.kite = 0
-	if not demo and me.alive and A.hate:
-		var m = me; var armed = c.ammo > 0
+	var chase = (c.cop or (c.gang and gh.get(c.gz, 0) >= 2)) if city else A.hate
+	if not c.civ and not c.junk and not demo and me.alive and chase:
+		var m = me; var armed = not c.cop and c.ammo > 0
 		var dx = c.x - m.x; var dy = c.y - m.y; var d = Vector2(dx, dy).length()
 		if d == 0: d = 1
 		if not A.has("kd"):
 			A.kd = rnd(210, 290); A.side = -1 if randf() < 0.5 else 1; A.ph = 0; A.pt = rnd(1, 2)
-		if armed and d < A.kd * 1.7:
+		var hold = armed
+		if c.cop:
+			var nn = 0
+			for oc in cars:
+				if oc != c and oc.cop and oc.alive and pow(oc.x - m.x, 2) + pow(oc.y - m.y, 2) < d * d: nn += 1
+			hold = nn >= 2
+		if hold and d < A.kd * 1.7:
 			A.kite = 1; A.pt -= dt
 			if A.pt <= 0:
 				A.ph = A.ph ^ 1 if armed else 0; A.pt = rnd(1, 1.6) if A.ph else rnd(1.2, 2.4)
@@ -503,10 +674,13 @@ func ai(c, dt):
 					if e2 < 110 * 110:
 						var e = sqrt(e2) if e2 > 0 else 1.0
 						nx2 += ex / e * 120; ny2 += ey / e * 120
-			tx = nx2; ty = ny2; want = min(want, nw)
+			if city and (T.inBlock(nx2, ny2) or T.inBlock((c.x + nx2) / 2, (c.y + ny2) / 2)):
+				if d < A.kd: want = min(want, c.spd * 0.35)
+			else:
+				tx = nx2; ty = ny2; want = min(want, nw)
 	var diff = angN(atan2(ty - c.y, tx - c.x) - c.a); var st = clamp(diff * 2.4, -1, 1)
 	var th = -1 if sp > want * 1.12 else (0 if sp > want else 1)
-	for oc in cars:
+	for oc in (cars if not T.arena else []):
 		if not oc.alive:
 			var dx = oc.x - c.x; var dy = oc.y - c.y
 			if dx * dx + dy * dy < 170 * 170:
@@ -522,10 +696,10 @@ func ai(c, dt):
 	c.steer += (st - c.steer) * min(1, dt * 10); c.thr = th
 	A.tb -= dt; c.tb = 1 if A.tb > 0 else 0
 	if c.turbo > 0.3 and abs(diff) < 0.1 and randf() < dt * 0.25: A.tb = 1
-	if t < A.peace or c.fin: return
+	if t < A.peace or c.fin or c.cop: return
 	var fire = false
 	for oc in cars:
-		if oc == c or not oc.alive: continue
+		if oc == c or not oc.alive or (city and not oc.player): continue
 		var dx = oc.x - c.x; var dy = oc.y - c.y; var d = Vector2(dx, dy).length()
 		if d > (460 if A.snipe else 390): continue
 		var an = abs(angN(atan2(dy, dx) - c.a))
@@ -536,23 +710,94 @@ func ai(c, dt):
 		if an > 2.5 and d < 190 and c.mines > 0 and c.mt <= 0 and randf() < dt * 0.9: dropMine(c)
 	if fire and c.ammo > 0 and c.ft <= 0: shoot(c)
 
+# the web ai() city branch: grid waypoints, lanes, roundabouts, lights and following (returns tx, ty, want)
+func _ai_city(c, A):
+	var L = T.L; var tx = 0.0; var ty = 0.0; var want = c.spd
+	var ch = me if (c.cop or (c.gang and gh.get(c.gz, 0) >= 2)) and me.alive else null
+	var gl = ch if ch else c.goal
+	var direct = false
+	if ch:
+		var dx = ch.x - c.x; var dy = ch.y - c.y
+		if dx * dx + dy * dy < 460 * 460:
+			direct = true
+			for q in range(1, 6):
+				if T.inBlock(c.x + dx * q / 6.0, c.y + dy * q / 6.0):
+					direct = false; break
+		if direct:
+			tx = ch.x + ch.vx * 0.2; ty = ch.y + ch.vy * 0.2; A.wp = null
+	if direct: return [tx, ty, want]
+	var w = A.get("wp")
+	var rr = 110.0
+	if w:
+		for q in L.rb:
+			if q.x == w.x and q.y == w.y:
+				rr = q.r + 100; break
+	if not w or pow(w.x - c.x, 2) + pow(w.y - c.y, 2) < rr * rr:
+		var ix = 0; var iy = 0
+		for k in range(1, int(L.NX) + 1):
+			if abs(L.NXc[k] - c.x) < abs(L.NXc[ix] - c.x): ix = k
+		for k in range(1, int(L.NY) + 1):
+			if abs(L.NYc[k] - c.y) < abs(L.NYc[iy] - c.y): iy = k
+		var best = null; var bs = 1e18
+		var opts = []; var cand = []; var dr = A.get("dir")
+		for d in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+			if T.eOK(ix, iy, d):
+				opts.append(d)
+				if gl or not dr or not (d[0] == -dr[0] and d[1] == -dr[1]): cand.append(d)
+		for d in (cand if cand.size() else opts):
+			var X = L.NXc[ix + d[0]]; var Y = L.NYc[iy + d[1]]
+			var sc = (pow(X - gl.x, 2) + pow(Y - gl.y, 2) + rnd(40000 if ch else 6000)) if gl else rnd(1)
+			if sc < bs:
+				bs = sc; best = {"x": X, "y": Y, "d": d, "lw": L.RWY[iy] if d[0] else L.RWX[ix], "n": T.lightSet.get(str(ix + d[0]) + "," + str(iy + d[1]))}
+		if not best: best = {"x": L.NXc[ix], "y": L.NYc[iy], "d": [0, 0], "lw": 200, "n": null}
+		A.wp = best; A.dir = best.d
+	var d = A.dir if A.get("dir") else [0, 0]; var lo = T.laneOf(A.wp.lw if A.wp.lw else 200)
+	if d[0]:
+		tx = c.x + d[0] * 150; ty = A.wp.y + d[0] * lo
+	elif d[1]:
+		tx = A.wp.x - d[1] * lo; ty = c.y + d[1] * 150
+	else:
+		tx = A.wp.x; ty = A.wp.y
+	for q in L.rb:
+		var dx = c.x - q.x; var dy = c.y - q.y; var dd = Vector2(dx, dy).length()
+		if dd > q.r + 120: continue
+		var an = atan2(dy, dx); var ex = atan2(d[1], d[0]); var df = angN(an - ex)
+		if (d[0] or d[1]) and df > -0.35 and df < 0.45 and dd > q.r + 30: break
+		var oa = an - 0.65; var orr = q.r + 52
+		tx = q.x + cos(oa) * orr; ty = q.y + sin(oa) * orr; want = min(want, c.spd * 0.55)
+		break
+	if c.civ and A.wp.n and A.get("dir"):
+		var n = A.wp.n; var ax = 0 if A.dir[0] else 1
+		if cr.lightState(n, ax) > 0:
+			var dd = Vector2(A.wp.x - c.x, A.wp.y - c.y).length(); var sdd = (L.RWX[n.i] if ax == 0 else L.RWY[n.j]) / 2.0 + 38
+			if dd > sdd - 6 and dd < sdd + 140: want = min(want, 0.0 if dd < sdd + 30 else c.spd * 0.35)
+	if c.civ:
+		var ca = cos(c.a); var sa = sin(c.a)
+		for oc in near_cars(c.x, c.y):
+			if oc == c or not oc.alive: continue
+			var dx = oc.x - c.x; var dy = oc.y - c.y; var ah = dx * ca + dy * sa
+			if ah > 0 and ah < 95 and abs(-dx * sa + dy * ca) < 26:
+				want = min(want, max(0, (oc.vx * ca + oc.vy * sa) - 20)); break
+	want = min(want, c.spd * (0.6 if pow(A.wp.x - c.x, 2) + pow(A.wp.y - c.y, 2) < 210 * 210 else 1.0))
+	return [tx, ty, want]
+
 # ------------------------------------------------------------------ weapons
 func aim(c):
 	c._tg = null
 	if not c.player: return c.a
-	var gsp = 1100.0; var AR = 420 * 1.2; var best = 0.0; var bs = 1e9
+	var gsp = 1100.0; var AR = 420 * grng(); var best = 0.0; var bs = 1e9
 	for oc in cars:
-		if oc == c or not oc.alive: continue
+		if oc == c or not oc.alive or (oc.civ and not city): continue
 		var dx = oc.x - c.x; var dy = oc.y - c.y; var d = Vector2(dx, dy).length()
 		if d > AR or d < 20 or not on_scr(oc, 18): continue
 		var tt = d / gsp; var an = angN(atan2(dy + oc.vy * tt, dx + oc.vx * tt) - c.a); var aa = abs(an)
 		if aa > 0.2: continue
-		var s = d * (1 + aa * 2.5)
+		var s = d * (1 + aa * 2.5) * (1.35 if oc.civ else 1.0)
 		if s < bs:
 			bs = s; best = an; c._tg = oc
 	if not c._tg:
 		for oc in cars:
-			if oc == c or not oc.alive: continue
+			if oc == c or not oc.alive or (oc.civ and not city): continue
 			var dx = oc.x - c.x; var dy = oc.y - c.y; var d = Vector2(dx, dy).length()
 			if d < AR and on_scr(oc, 18) and abs(angN(atan2(dy, dx) - c.a)) < 0.42:
 				c._tg = oc; break
@@ -575,7 +820,7 @@ func shoot(c):
 	for side in ([-1, 1] if twin else [c.gs]):
 		var ox = c.x + ca * c.l * 0.5 - sa * c.w * 0.32 * side; var oy = c.y + sa * c.l * 0.5 + ca * c.w * 0.32 * side
 		var an = base + rnd(-g.spread, g.spread)
-		bul.append({"x": ox, "y": oy, "vx": cos(an) * g.sp + c.vx, "vy": sin(an) * g.sp + c.vy, "l": (1045.0 / g.sp) * (0.4 * 1.2 if c.player else 0.45),
+		bul.append({"x": ox, "y": oy, "vx": cos(an) * g.sp + c.vx, "vy": sin(an) * g.sp + c.vy, "l": (1045.0 / g.sp) * (0.4 * grng() if c.player else 0.45),
 			"own": c, "tg": c._tg, "d": c.gd * g.dmg * (1.8 if c.hot > 0 else 1.0) * (0.6 if twin else 1.0), "hot": c.hot > 0, "col": g.col if c.player else "",
 			"w": 1.0, "push": 1.0, "pc": 0, "age": 0.0, "hit": false, "sp": false, "hs": []})
 		part(2, ox, oy, c.vx, c.vy, 0.06, 6, "#ff8a6a" if c.hot > 0 else "#ffe9a0")
@@ -594,6 +839,13 @@ func _bullets(dt):
 		for s in 2:
 			if b.l <= 0: break
 			b.x += b.vx * dt / 2; b.y += b.vy * dt / 2
+			if city and T.inBlock(b.x, b.y):
+				b.l = 0; b.hit = true
+				if vol(b.x, b.y) > 0.05:
+					sparks(b.x - b.vx * 0.012, b.y - b.vy * 0.012, 4, -b.vx * 0.25, -b.vy * 0.25); part(1, b.x - b.vx * 0.01, b.y - b.vy * 0.01, rnd(-20, 20), rnd(-20, 20), 0.4, 7, "#9a948a")
+					rings.append({"x": b.x, "y": b.y, "t": 0.09, "m": 0.09, "R": 14 * b.w, "c": "#ffd27a"})
+					if b.own.player: hlAdd(b.x - b.vx * 0.012, b.y - b.vy * 0.012, b.col if b.col != "" else "#ffd27a", 0.6)
+				continue
 			for c in cars:
 				if c == b.own or b.hs.has(c): continue
 				var dx = b.x - c.x; var dy = b.y - c.y
@@ -610,7 +862,7 @@ func _bullets(dt):
 							hitS = t; sfx("hit%d" % (1 + randi() % 3), 0.75, rnd(0.9, 1.1), 0.05)
 					if c.alive:
 						var zz = zone_of(c, b.x, b.y); var zm = 1.5 if zz == 2 else (0.7 if zz == 0 else 1.0)
-						var bd = (b.d if b.sp else b.d * 0.17) * zm
+						var bd = (b.d if b.sp else b.d * ((((1.35 if c.cop else 1.8) if b.own.player and (c.civ or c.cop or c.junk) else 0.6) if city and not c.player else 0.17))) * zm
 						if zz == 2 and b.own.player and randf() < 0.3: rings.append({"x": b.x, "y": b.y, "t": 0.2, "m": 0.2, "R": 34, "c": "#ff3b2f"})
 						if (zz == 1 or zz == 3) and randf() < (0.035 if b.own.player else 0.012):
 							if c.flat == null: c.flat = [0, 0, 0, 0]
@@ -622,13 +874,13 @@ func _bullets(dt):
 								c.flat[wi] = 1; sparks(b.x, b.y, 8)
 								if b.own.player: pop(c.x, c.y - 30, "TIRE SHOT", "#ffd84a", true)
 								elif c.player: say("Tire Shot Out", 1, "bad", 2)
-						var pu = b.push
+						var pu = b.push * (2.2 if b.own.player and (c.civ or c.cop or c.junk) else 1.0)
 						c.vx = c.vx * 0.988 + b.vx * 0.0035 * pu; c.vy = c.vy * 0.988 + b.vy * 0.0035 * pu; c.av += rnd(-0.5, 0.5) * pu
 						if b.own.player: c.dmgA += bd
 						hurt(c, bd * (0.6 if c.player else 1.0), b.own, zone_of(c, b.x, b.y))
 					break
 			if b.l > 0:
-				for p in props:
+				for p in near_props(b):
 					if p.dead or (p.ty != "barrel" and p.ty != "crate" and p.ty != "pump"): continue
 					if pow(b.x - p.x, 2) + pow(b.y - p.y, 2) < pow(p.r + 3, 2):
 						b.l = 0; sparks(b.x, b.y, 3)
@@ -777,7 +1029,7 @@ func blastGo(c, b):
 		if not (oc.air > 0):
 			oc.air = 0.3 + 0.45 * k; oc.airT = oc.air
 		if oc.alive:
-			hurt(oc, 24 * (0.45 + 0.55 * k) * (1.0 if mm else 0.8), c, zone_of(oc, bx, by)); oc.lastHit = c; oc.ai.st = 0
+			hurt(oc, (14 if oc.civ else (32 if city else 24)) * (0.45 + 0.55 * k) * (1.0 if mm else 0.8), c, zone_of(oc, bx, by)); oc.lastHit = c; oc.ai.st = 0
 		elif not oc.blown2 and k > 0.6 and oc.cfuse == null and nf < 3:
 			nf += 1; oc.cfuse = rnd(0.35, 0.9); oc.cSrc = c
 	for p in props:
@@ -870,6 +1122,7 @@ func zone_of(c, px, py):
 
 func hurt(c, amt, src, z):
 	if not c.alive or amt <= 0 or (c.player and over) or c.shield > 0: return
+	if city and src and src.player and not c.player: amt *= 1.15
 	if src and src.player and c != src and not c.player:
 		c.dn += amt; c.hitT = t
 	if src and src.player and src != c and amt > 3: src.turbo = min(src.tmax, src.turbo + amt * 0.02)
@@ -909,6 +1162,9 @@ func loseWheel(c, z):
 	if c.player and not demo: say("Wheel Gone", 1, "bad", 2)
 
 func bounty(c):
+	if c.civ: return [20, 3]
+	if c.cop: return [90, 10] if c.get("big") else [50, 6]
+	if city: return [50, 6]
 	var pm = G.R.WORLDS[o.get("world", 0)].pm
 	return [round(600 * (o.tier + 1) * pm) if pm > 1 else 600 * (o.tier + 1), 40 + 20 * o.tier]
 
@@ -918,8 +1174,18 @@ func wreck(c):
 	boom(c.x, c.y, 0.95, k)
 	chainTick(c, k)
 	if demo: return
-	if c.player:
+	if c.player and not city:
 		c.after = 1.8; slow = 1.8
+	if c.civ:
+		if k and k.player and not c.keep:
+			var bb = bounty(c); var bv = round(bb[0] * (dimin("wreck") if city else 1.0))
+			stop = max(stop, 0.04); kc += bv; kx += bb[1]
+			pop(c.x, c.y - 34, "+" + fmt(bv) + "  +" + str(bb[1]) + " XP", "#8fdc6a", true)
+			if city and not c.junk:
+				cvk += 1
+				if cvk % 3 == 0: heat = min(5, heat + 1)
+				heatT = 0.0
+		return
 	if k and k.player and not c.player:
 		kills += 1; gr.append(c.drv); k.turbo = k.tmax; td = {"c": c, "t": 0.42}; slow = 1.1
 		var bb = bounty(c); var b = round(bb[0] * tdMult(c, k))
@@ -951,8 +1217,8 @@ func chainTick(c, k):
 	if t - chR > 2.2: chRN = 0
 	chR = t; chRN += 1
 	if chRN >= 2:
-		var n = chRN; var v = round(100 * min(5, n) * (o.tier + 1) / 10.0) * 10
-		cash += v; pop(c.x, c.y - 64, "CHAIN REACTION ×%d" % n, "#ff8a2a"); pop(c.x, c.y - 40, "+" + fmt(v), "#8fdc6a", true)
+		var n = chRN; var v = round(100 * min(5, n) * (o.tier + 1) * dimin("chain") / 10.0) * 10
+		cash += v; cg("Chain Reactions", v); pop(c.x, c.y - 64, "CHAIN REACTION ×%d" % n, "#ff8a2a"); pop(c.x, c.y - 40, "+" + fmt(v), "#8fdc6a", true)
 
 func chainUpdate(dt):
 	var n = 0
@@ -969,8 +1235,8 @@ func chainUpdate(dt):
 				n += 1; c.cfuse = null; c.blown2 = true; c.burn = 5; c.av += rnd(-9, 9); c.vx += rnd(-60, 60); c.vy += rnd(-60, 60)
 				boom(c.x, c.y, 1.05, c.cSrc)
 				if c.cSrc and c.cSrc.player and not demo:
-					var v = round(60 * (o.tier + 1) / 10.0) * 10
-					cash += v; pop(c.x, c.y - 36, "BOOM +" + fmt(v), "#ffb020", true)
+					var v = round(60 * (o.tier + 1) * dimin("chain") / 10.0) * 10
+					cash += v; cg("Chain Reactions", v); pop(c.x, c.y - 36, "BOOM +" + fmt(v), "#ffb020", true)
 
 func collide(A, B):
 	if A.air > 0 or B.air > 0: return
@@ -1023,7 +1289,7 @@ func _rk(P0, Q):
 # web carProps(): cars against loose props
 func carProps(c):
 	var ca = cos(c.a); var sa = sin(c.a)
-	for p in props:
+	for p in near_props(c):
 		if p.dead: continue
 		var qx = p.x - c.x; var qy = p.y - c.y
 		if qx * qx + qy * qy > pow(c.l + p.r, 2): continue
@@ -1039,7 +1305,12 @@ func carProps(c):
 			var j = -1.4 * vn / (1 / c.m + 1 / p.m)
 			p.vx += j * nx / p.m; p.vy += j * ny / p.m; c.vx -= j * nx / c.m; c.vy -= j * ny / c.m; p.av += rnd(-9, 9)
 			var imp = -vn
-			if (p.ty == "crate" and imp > 140) or (p.ty == "fence" and imp > 40):
+			if p.ty == "hyd" and imp > 30:
+				p.dead = true; cr.geys.append({"x": p.x, "y": p.y, "t": 7.0}); sparks(p.x, p.y, 8)
+				if vol(p.x, p.y) > 0.1: sfx_wall(0.6)
+				if c.player: pop(p.x, p.y - 30, "SPLASH!", "#7fc8ff", true)
+			elif p.ty == "bench" and imp > 150: breakCrate(p)
+			elif (p.ty == "crate" and imp > 140) or (p.ty == "fence" and imp > 40):
 				breakCrate(p)
 				if c.alive and p.ty == "crate": hurt(c, 1.5, null, -1)
 			elif ((p.ty == "barrel" and imp > 60) or (p.ty == "pump" and imp > 200)) and p.fuse < 0:
@@ -1049,6 +1320,10 @@ func carProps(c):
 func breakCrate(p):
 	if p.dead: return
 	p.dead = true
+	if city and not demo:
+		var q = p.duplicate(); q.x = p.ox if p.ox != null else p.x; q.y = p.oy if p.oy != null else p.y
+		q.vx = 0.0; q.vy = 0.0; q.av = 0.0; q.fuse = -1.0; q.hp = 2; q.dead = false; q.src = null
+		resp.append({"p": q, "t": t + rnd(20, 30)})
 	debris(p.x, p.y, 7, "#a9793f", p.vx, p.vy)
 	if vol(p.x, p.y) > 0.2: sfx("wood", 0.45 * 0.6, rnd(0.9, 1.15), 0.12)
 	if randf() < 0.3 and not demo: pk.append({"x": p.x, "y": p.y, "ty": "cash", "rt": 0.0, "once": 1, "v": 100 * (o.tier + 1)})
@@ -1065,7 +1340,7 @@ func take(c, p):
 	if p.ty == "cash":
 		if mm:
 			var v = round(p.v) * (2 if c.trait == "luck" else 1)
-			cash += v; s = "+" + fmt(v); sfx("cash", 0.55, rnd(0.95, 1.05), 0.1)
+			cash += v; cg("Cash Pickups", v); s = "+" + fmt(v); sfx("cash", 0.55, rnd(0.95, 1.05), 0.1)
 	elif p.ty == "box":
 		var nn = 0
 		for q in cars: nn += 1

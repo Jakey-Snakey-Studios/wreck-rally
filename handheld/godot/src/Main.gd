@@ -2,7 +2,7 @@ extends Node
 # Wreck Rally, handheld edition (R36S / ArkOS / PortMaster, 640x480).
 # Root of the game: data, rules, input, audio, settings, the save and screen flow.
 
-const VERSION = "0.2.1"
+const VERSION = "0.3.0"
 const MUSIC = ["high-energy-rock", "action-rock", "fast-and-strong", "battle"]
 
 var D = {}            # data.json: cars, tracks, themes, atlas, built tracks, baked track tiles, rules
@@ -13,7 +13,7 @@ var fonts = {}
 var settings = {"music": 7, "sfx": 8, "autofire": true, "fps": false}
 # the parts of the web save (S) that this version uses; a fresh save matches a fresh web save
 var S = {"car": 0, "name": "", "money": 0, "races": 0, "wins": 0, "wrecks": 0, "rep": 0, "xp": 0, "lvl": 1, "open": 0,
-	"grudge": {}, "med": {}, "bpN": {}, "bpDone": {}, "qr": {"w": 0, "t": 0, "d": 1}}
+	"grudge": {}, "disc": [], "med": {}, "bpN": {}, "bpDone": {}, "qr": {"w": 0, "t": 0, "d": 1}}
 var screen = null
 var music_player: AudioStreamPlayer
 var music_name = ""
